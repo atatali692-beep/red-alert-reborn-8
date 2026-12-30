@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "biomes": {
+    "temperate": {
+      "title": "Temperate Valley",
+      "weather": "rain",
+      "tints": {
+        "grass": "#FFFFFF",
+        "dirt": "#FFFFFF",
+        "road": "#FFFFFF",
+        "water": "#FFFFFF",
+        "bridge": "#FFFFFF",
+        "cliff": "#FFFFFF",
+        "ramp": "#FFFFFF",
+        "ore": "#FFFFFF",
+        "gems": "#61FFEE",
+        "shore": "#FFFFFF"
+      },
+      "weather_cfg": {
+        "color": "#9DD6F5",
+        "alpha": 0.28,
+        "count": 72,
+        "vel": [-65.0, 320.0],
+        "size": 10.0
+      },
+      "props": [
+        {"id": "oak_tree", "hp": 60, "crushable": true, "flammable": true, "color": "#2E6F3A", "radius": 18.0},
+        {"id": "pine_tree", "hp": 70, "crushable": true, "flammable": true, "color": "#1E5631", "radius": 16.0},
+        {"id": "boulder", "hp": 400, "crushable": false, "flammable": false, "color": "#747B80", "radius": 20.0}
+      ]
+    },
+    "desert": {
+      "title": "Sunscorched Dunes",
+      "weather": "sandstorm",
+      "tints": {
+        "grass": "#E8C988",
+        "dirt": "#DFB06E",
+        "road": "#B9A98D",
+        "water": "#5AA4B8",
+        "bridge": "#C9B796",
+        "cliff": "#C89B6C",
+        "ramp": "#D4B17F",
+        "ore": "#FFD978",
+        "gems": "#5CF5E8",
+        "shore": "#EBD4A2"
+      },
+      "weather_cfg": {
+        "color": "#E8C17B",
+        "alpha": 0.22,
+        "count": 64,
+        "vel": [210.0, 48.0],
+        "size": 14.0
+      },
+      "props": [
+        {"id": "date_palm", "hp": 50, "crushable": true, "flammable": true, "color": "#4F7D36", "radius": 17.0},
+        {"id": "sandstone_rock", "hp": 420, "crushable": false, "flammable": false, "color": "#B38A5E", "radius": 21.0},
+        {"id": "desert_scrub", "hp": 30, "crushable": true, "flammable": true, "color": "#8E8F4E", "radius": 12.0}
+      ]
+    },
+    "snow": {
+      "title": "Frostline Tundra",
+      "weather": "snow",
+      "tints": {
+        "grass": "#DCEAF5",
+        "dirt": "#B8C7D4",
+        "road": "#94A5B5",
+        "water": "#5F92B8",
+        "bridge": "#B6C2CC",
+        "cliff": "#A9B8C7",
+        "ramp": "#C8D5E0",
+        "ore": "#F2D27C",
+        "gems": "#78FFF8",
+        "shore": "#E6F2FA"
+      },
+      "weather_cfg": {
+        "color": "#F0F8FF",
+        "alpha": 0.55,
+        "count": 88,
+        "vel": [-34.0, 82.0],
+        "size": 3.5
+      },
+      "props": [
+        {"id": "frost_pine", "hp": 70, "crushable": true, "flammable": true, "color": "#4A7278", "radius": 17.0},
+        {"id": "ice_boulder", "hp": 450, "crushable": false, "flammable": false, "color": "#8FA6BA", "radius": 20.0}
+      ]
+    },
+    "urban": {
+      "title": "Metro Sector",
+      "weather": "none",
+      "tints": {
+        "grass": "#8D9C88",
+        "dirt": "#8F8B82",
+        "road": "#7C828A",
+        "water": "#5D879E",
+        "bridge": "#9EA3A8",
+        "cliff": "#757980",
+        "ramp": "#8E9299",
+        "ore": "#F0C860",
+        "gems": "#5EEBE0",
+        "shore": "#A09D94"
+      },
+      "weather_cfg": {
+        "color": "#B0BEC5",
+        "alpha": 0.0,
+        "count": 0,
+        "vel": [0.0, 0.0],
+        "size": 2.0
+      },
+      "props": [
+        {"id": "street_lamp", "hp": 35, "crushable": true, "flammable": false, "color": "#C9B458", "radius": 9.0},
+        {"id": "cargo_crate", "hp": 90, "crushable": true, "flammable": true, "color": "#8A5E3B", "radius": 15.0},
+        {"id": "concrete_ruin", "hp": 520, "crushable": false, "flammable": false, "color": "#6E7378", "radius": 22.0}
+      ]
+    },
+    "archipelago": {
+      "title": "Coral Archipelago",
+      "weather": "rain",
+      "tints": {
+        "grass": "#D2E8B5",
+        "dirt": "#E3C896",
+        "road": "#C2BA9F",
+        "water": "#46B8CC",
+        "bridge": "#CFC6B2",
+        "cliff": "#9E9B8F",
+        "ramp": "#CFC0A3",
+        "ore": "#FFE066",
+        "gems": "#5CFFF0",
+        "shore": "#F0DFB6"
+      },
+      "weather_cfg": {
+        "color": "#A3E4F7",
+        "alpha": 0.24,
+        "count": 68,
+        "vel": [-78.0, 340.0],
+        "size": 11.0
+      },
+      "props": [
+        {"id": "island_palm", "hp": 55, "crushable": true, "flammable": true, "color": "#388E49", "radius": 18.0},
+        {"id": "coastal_rock", "hp": 420, "crushable": false, "flammable": false, "color": "#7B8785", "radius": 19.0}
+      ]
+    }
+  }
+}

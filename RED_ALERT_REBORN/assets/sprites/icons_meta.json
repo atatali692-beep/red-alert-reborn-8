@@ -1,0 +1,553 @@
+{
+  "atlas": "icons_atlas.png",
+  "cell_size": 128,
+  "grid": 16,
+  "grid_cols": 16,
+  "grid_rows": 8,
+  "size": [
+    2048,
+    1024
+  ],
+  "icons": {
+    "aegis_vanguard": [
+      0,
+      0,
+      128,
+      128
+    ],
+    "aegis_striker": [
+      128,
+      0,
+      128,
+      128
+    ],
+    "aegis_harvester": [
+      256,
+      0,
+      128,
+      128
+    ],
+    "aegis_ifv": [
+      384,
+      0,
+      128,
+      128
+    ],
+    "aegis_rocket_trooper": [
+      512,
+      0,
+      128,
+      128
+    ],
+    "aegis_artillery": [
+      640,
+      0,
+      128,
+      128
+    ],
+    "aegis_engineer": [
+      768,
+      0,
+      128,
+      128
+    ],
+    "aegis_skyguard": [
+      896,
+      0,
+      128,
+      128
+    ],
+    "aegis_medic": [
+      1024,
+      0,
+      128,
+      128
+    ],
+    "aegis_lynx": [
+      1152,
+      0,
+      128,
+      128
+    ],
+    "aegis_prism_tank": [
+      1280,
+      0,
+      128,
+      128
+    ],
+    "aegis_mobile_aa": [
+      1408,
+      0,
+      128,
+      128
+    ],
+    "aegis_apc": [
+      1536,
+      0,
+      128,
+      128
+    ],
+    "aegis_mcv": [
+      1664,
+      0,
+      128,
+      128
+    ],
+    "iron_brawler": [
+      1792,
+      0,
+      128,
+      128
+    ],
+    "iron_conscript": [
+      1920,
+      0,
+      128,
+      128
+    ],
+    "iron_harvester": [
+      0,
+      128,
+      128,
+      128
+    ],
+    "iron_rocket_trooper": [
+      128,
+      128,
+      128,
+      128
+    ],
+    "iron_artillery": [
+      256,
+      128,
+      128,
+      128
+    ],
+    "iron_engineer": [
+      384,
+      128,
+      128,
+      128
+    ],
+    "iron_flak_trooper": [
+      512,
+      128,
+      128,
+      128
+    ],
+    "iron_warhound": [
+      640,
+      128,
+      128,
+      128
+    ],
+    "iron_jackal": [
+      768,
+      128,
+      128,
+      128
+    ],
+    "iron_flak_track": [
+      896,
+      128,
+      128,
+      128
+    ],
+    "iron_titan_tank": [
+      1024,
+      128,
+      128,
+      128
+    ],
+    "iron_mobile_aa": [
+      1152,
+      128,
+      128,
+      128
+    ],
+    "iron_btr": [
+      1280,
+      128,
+      128,
+      128
+    ],
+    "iron_mcv": [
+      1408,
+      128,
+      128,
+      128
+    ],
+    "aegis_command_hub": [
+      1536,
+      128,
+      128,
+      128
+    ],
+    "aegis_power_core": [
+      1664,
+      128,
+      128,
+      128
+    ],
+    "aegis_barracks": [
+      1792,
+      128,
+      128,
+      128
+    ],
+    "aegis_refinery": [
+      1920,
+      128,
+      128,
+      128
+    ],
+    "aegis_war_factory": [
+      0,
+      256,
+      128,
+      128
+    ],
+    "aegis_defense_turret": [
+      128,
+      256,
+      128,
+      128
+    ],
+    "aegis_radar_dome": [
+      256,
+      256,
+      128,
+      128
+    ],
+    "aegis_arc_spire": [
+      384,
+      256,
+      128,
+      128
+    ],
+    "aegis_tech_lab": [
+      512,
+      256,
+      128,
+      128
+    ],
+    "aegis_pillbox": [
+      640,
+      256,
+      128,
+      128
+    ],
+    "aegis_sam_battery": [
+      768,
+      256,
+      128,
+      128
+    ],
+    "iron_outpost_hq": [
+      896,
+      256,
+      128,
+      128
+    ],
+    "iron_depot": [
+      1024,
+      256,
+      128,
+      128
+    ],
+    "iron_bunker_turret": [
+      1152,
+      256,
+      128,
+      128
+    ],
+    "iron_power_plant": [
+      1280,
+      256,
+      128,
+      128
+    ],
+    "iron_barracks": [
+      1408,
+      256,
+      128,
+      128
+    ],
+    "iron_refinery": [
+      1536,
+      256,
+      128,
+      128
+    ],
+    "iron_radar_station": [
+      1664,
+      256,
+      128,
+      128
+    ],
+    "iron_tesla_coil": [
+      1792,
+      256,
+      128,
+      128
+    ],
+    "iron_tech_lab": [
+      1920,
+      256,
+      128,
+      128
+    ],
+    "iron_cannon_turret": [
+      0,
+      384,
+      128,
+      128
+    ],
+    "iron_flak_tower": [
+      128,
+      384,
+      128,
+      128
+    ],
+    "tech_oil_derrick": [
+      256,
+      384,
+      128,
+      128
+    ],
+    "aegis_wall": [
+      384,
+      384,
+      128,
+      128
+    ],
+    "aegis_gate": [
+      512,
+      384,
+      128,
+      128
+    ],
+    "aegis_repair_depot": [
+      640,
+      384,
+      128,
+      128
+    ],
+    "iron_wall": [
+      768,
+      384,
+      128,
+      128
+    ],
+    "iron_gate": [
+      896,
+      384,
+      128,
+      128
+    ],
+    "iron_repair_depot": [
+      1024,
+      384,
+      128,
+      128
+    ],
+    "tech_hospital": [
+      1152,
+      384,
+      128,
+      128
+    ],
+    "tech_radar_relay": [
+      1280,
+      384,
+      128,
+      128
+    ],
+    "civ_bunker_house": [
+      1408,
+      384,
+      128,
+      128
+    ],
+    "aegis_corvette": [
+      1536,
+      384,
+      128,
+      128
+    ],
+    "aegis_destroyer": [
+      1664,
+      384,
+      128,
+      128
+    ],
+    "aegis_aegis_cruiser": [
+      1792,
+      384,
+      128,
+      128
+    ],
+    "aegis_carrier": [
+      1920,
+      384,
+      128,
+      128
+    ],
+    "aegis_phantom_sub": [
+      0,
+      512,
+      128,
+      128
+    ],
+    "aegis_hover_lander": [
+      128,
+      512,
+      128,
+      128
+    ],
+    "iron_patrol_boat": [
+      256,
+      512,
+      128,
+      128
+    ],
+    "iron_ironclad_cruiser": [
+      384,
+      512,
+      128,
+      128
+    ],
+    "iron_flak_barge": [
+      512,
+      512,
+      128,
+      128
+    ],
+    "iron_dreadnought": [
+      640,
+      512,
+      128,
+      128
+    ],
+    "iron_kraken_sub": [
+      768,
+      512,
+      128,
+      128
+    ],
+    "iron_assault_barge": [
+      896,
+      512,
+      128,
+      128
+    ],
+    "aegis_shipyard": [
+      1024,
+      512,
+      128,
+      128
+    ],
+    "iron_dockyard": [
+      1152,
+      512,
+      128,
+      128
+    ],
+    "aegis_coastal_battery": [
+      1280,
+      512,
+      128,
+      128
+    ],
+    "iron_sea_mine_turret": [
+      1408,
+      512,
+      128,
+      128
+    ],
+    "aegis_airbase": [
+      1536,
+      512,
+      128,
+      128
+    ],
+    "iron_helipad": [
+      1664,
+      512,
+      128,
+      128
+    ],
+    "aegis_falcon": [
+      1792,
+      512,
+      128,
+      128
+    ],
+    "aegis_valkyrie": [
+      1920,
+      512,
+      128,
+      128
+    ],
+    "aegis_stratobomber": [
+      0,
+      640,
+      128,
+      128
+    ],
+    "aegis_carryall": [
+      128,
+      640,
+      128,
+      128
+    ],
+    "iron_mig_striker": [
+      256,
+      640,
+      128,
+      128
+    ],
+    "iron_hind_gunship": [
+      384,
+      640,
+      128,
+      128
+    ],
+    "iron_leviathan_dirigible": [
+      512,
+      640,
+      128,
+      128
+    ],
+    "iron_drop_rotor": [
+      640,
+      640,
+      128,
+      128
+    ],
+    "aegis_silo": [
+      768,
+      640,
+      128,
+      128
+    ],
+    "iron_silo": [
+      896,
+      640,
+      128,
+      128
+    ],
+    "aegis_ore_purifier": [
+      1024,
+      640,
+      128,
+      128
+    ],
+    "iron_industrial_plant": [
+      1152,
+      640,
+      128,
+      128
+    ]
+  }
+}

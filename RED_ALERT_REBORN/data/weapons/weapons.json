@@ -1,0 +1,975 @@
+{
+  "warheads": {
+    "ap_precision": {
+      "id": "ap_precision",
+      "splash_radius": 0.45,
+      "prone_mult": 0.5,
+      "bridge_damage_mult": 0.65,
+      "verses": {
+        "infantry": 0.45,
+        "light_armor": 1.0,
+        "heavy_armor": 1.15,
+        "building": 0.85,
+        "defense": 0.9,
+        "air": 0.0,
+        "medium_armor": 1.05,
+        "naval_hull": 0.9,
+        "submarine": 0.0
+      }
+    },
+    "kinetic_rifle": {
+      "id": "kinetic_rifle",
+      "splash_radius": 0.0,
+      "prone_mult": 0.55,
+      "verses": {
+        "infantry": 1.15,
+        "light_armor": 0.35,
+        "heavy_armor": 0.15,
+        "building": 0.2,
+        "defense": 0.15,
+        "air": 0.0,
+        "medium_armor": 0.25,
+        "naval_hull": 0.1,
+        "submarine": 0.0
+      }
+    },
+    "heavy_he": {
+      "id": "heavy_he",
+      "splash_radius": 0.85,
+      "prone_mult": 0.7,
+      "verses": {
+        "infantry": 0.9,
+        "light_armor": 1.05,
+        "heavy_armor": 0.95,
+        "building": 1.15,
+        "defense": 1.25,
+        "air": 0.0,
+        "medium_armor": 1.0,
+        "naval_hull": 1.05,
+        "submarine": 0.0
+      }
+    },
+    "auto_cannon": {
+      "id": "auto_cannon",
+      "splash_radius": 0.0,
+      "prone_mult": 0.55,
+      "verses": {
+        "infantry": 1.0,
+        "light_armor": 0.45,
+        "heavy_armor": 0.2,
+        "building": 0.25,
+        "defense": 0.2,
+        "air": 0.85,
+        "medium_armor": 0.35,
+        "naval_hull": 0.3,
+        "submarine": 0.0
+      }
+    },
+    "artillery_he": {
+      "id": "artillery_he",
+      "splash_radius": 1.35,
+      "prone_mult": 0.65,
+      "verses": {
+        "infantry": 1.15,
+        "light_armor": 0.95,
+        "heavy_armor": 0.85,
+        "building": 1.35,
+        "defense": 1.4,
+        "air": 0.0,
+        "medium_armor": 0.9,
+        "naval_hull": 1.1,
+        "submarine": 0.0
+      },
+      "clear_garrison": true
+    },
+    "incendiary_warhead": {
+      "id": "incendiary_warhead",
+      "splash_radius": 1.25,
+      "prone_mult": 0.75,
+      "verses": {
+        "infantry": 1.25,
+        "light_armor": 0.9,
+        "heavy_armor": 0.75,
+        "building": 1.3,
+        "defense": 1.25,
+        "air": 0.0,
+        "medium_armor": 0.85,
+        "naval_hull": 0.8,
+        "submarine": 0.0
+      },
+      "clear_garrison": true
+    },
+    "emp_warhead": {
+      "id": "emp_warhead",
+      "splash_radius": 0.95,
+      "prone_mult": 0.6,
+      "verses": {
+        "infantry": 0.35,
+        "light_armor": 1.2,
+        "heavy_armor": 1.1,
+        "building": 0.55,
+        "defense": 1.25,
+        "air": 0.0,
+        "medium_armor": 1.15,
+        "naval_hull": 1.0,
+        "submarine": 0.0
+      }
+    },
+    "rocket_ap": {
+      "id": "rocket_ap",
+      "splash_radius": 0.35,
+      "prone_mult": 0.55,
+      "verses": {
+        "infantry": 0.35,
+        "light_armor": 1.25,
+        "medium_armor": 1.2,
+        "heavy_armor": 1.2,
+        "building": 0.75,
+        "defense": 0.85,
+        "air": 0.9,
+        "naval_hull": 0.95,
+        "submarine": 0.0
+      }
+    },
+    "flak_aa": {
+      "id": "flak_aa",
+      "splash_radius": 0.65,
+      "prone_mult": 0.6,
+      "verses": {
+        "infantry": 1.05,
+        "light_armor": 0.85,
+        "medium_armor": 0.55,
+        "heavy_armor": 0.28,
+        "building": 0.25,
+        "defense": 0.25,
+        "air": 1.65,
+        "naval_hull": 0.35,
+        "submarine": 0.0
+      }
+    },
+    "prism_chain": {
+      "id": "prism_chain",
+      "splash_radius": 0.55,
+      "prone_mult": 0.85,
+      "verses": {
+        "infantry": 1.25,
+        "light_armor": 1.15,
+        "medium_armor": 1.1,
+        "heavy_armor": 0.95,
+        "building": 1.35,
+        "defense": 1.3,
+        "air": 0.0,
+        "naval_hull": 0.9,
+        "submarine": 0.0
+      }
+    },
+    "cryo_slow": {
+      "id": "cryo_slow",
+      "splash_radius": 0.75,
+      "prone_mult": 0.65,
+      "verses": {
+        "infantry": 0.7,
+        "light_armor": 0.95,
+        "medium_armor": 0.9,
+        "heavy_armor": 0.7,
+        "building": 0.35,
+        "defense": 0.5,
+        "air": 0.8,
+        "naval_hull": 0.65,
+        "submarine": 0.0
+      }
+    },
+    "nano_heal": {
+      "id": "nano_heal",
+      "splash_radius": 0.0,
+      "prone_mult": 1.0,
+      "verses": {
+        "infantry": 0.0,
+        "light_armor": 0.0,
+        "medium_armor": 0.0,
+        "heavy_armor": 0.0,
+        "building": 0.0,
+        "defense": 0.0,
+        "air": 0.0,
+        "naval_hull": 0.0,
+        "submarine": 0.0
+      }
+    },
+    "torpedo": {
+      "id": "torpedo",
+      "splash_radius": 0.35,
+      "prone_mult": 1.0,
+      "bridge_damage_mult": 0.85,
+      "verses": {
+        "infantry": 0.4,
+        "light_armor": 0.55,
+        "medium_armor": 0.65,
+        "heavy_armor": 0.7,
+        "naval_hull": 1.35,
+        "submarine": 1.25,
+        "building": 0.8,
+        "defense": 0.85,
+        "air": 0.0
+      }
+    },
+    "depth_charge": {
+      "id": "depth_charge",
+      "splash_radius": 0.95,
+      "prone_mult": 1.0,
+      "verses": {
+        "infantry": 0.0,
+        "light_armor": 0.0,
+        "medium_armor": 0.0,
+        "heavy_armor": 0.0,
+        "naval_hull": 0.85,
+        "submarine": 1.65,
+        "building": 0.0,
+        "defense": 0.0,
+        "air": 0.0
+      }
+    }
+  },
+  "weapons": {
+    "aegis_rail_cannon": {
+      "id": "aegis_rail_cannon",
+      "damage": 48.0,
+      "range": 6.6,
+      "cooldown": 1.65,
+      "projectile_speed": 15.5,
+      "projectile_type": "rail_bolt",
+      "warhead_id": "ap_precision",
+      "fire_on_move": true,
+      "target_layers": [
+        "ground"
+      ],
+      "burst": 1,
+      "burst_delay": 0.0,
+      "muzzle_color": "#60A5FA"
+    },
+    "aegis_pulse_rifle": {
+      "id": "aegis_pulse_rifle",
+      "damage": 14.0,
+      "range": 4.4,
+      "cooldown": 0.85,
+      "projectile_speed": 20.0,
+      "projectile_type": "tracer",
+      "warhead_id": "kinetic_rifle",
+      "fire_on_move": true,
+      "target_layers": [
+        "ground"
+      ],
+      "burst": 2,
+      "burst_delay": 0.12,
+      "muzzle_color": "#93C5FD"
+    },
+    "pact_heavy_shell": {
+      "id": "pact_heavy_shell",
+      "damage": 56.0,
+      "range": 5.8,
+      "cooldown": 2.05,
+      "projectile_speed": 11.5,
+      "projectile_type": "shell",
+      "warhead_id": "heavy_he",
+      "fire_on_move": true,
+      "target_layers": [
+        "ground"
+      ],
+      "burst": 1,
+      "burst_delay": 0.0,
+      "muzzle_color": "#F97316"
+    },
+    "pact_assault_rifle": {
+      "id": "pact_assault_rifle",
+      "damage": 12.0,
+      "range": 4.0,
+      "cooldown": 0.82,
+      "projectile_speed": 18.0,
+      "projectile_type": "tracer",
+      "warhead_id": "auto_cannon",
+      "fire_on_move": true,
+      "target_layers": [
+        "ground"
+      ],
+      "burst": 2,
+      "burst_delay": 0.11,
+      "muzzle_color": "#FBBF24"
+    },
+    "aegis_rail_turret": {
+      "id": "aegis_rail_turret",
+      "damage": 54.0,
+      "range": 7.4,
+      "cooldown": 1.35,
+      "projectile_speed": 18.0,
+      "projectile_type": "rail_bolt",
+      "warhead_id": "ap_precision",
+      "target_layers": [
+        "ground"
+      ],
+      "burst": 1,
+      "burst_delay": 0.0,
+      "muzzle_color": "#38BDF8"
+    },
+    "aegis_arc_lance": {
+      "id": "aegis_arc_lance",
+      "damage": 88.0,
+      "range": 8.6,
+      "cooldown": 2.35,
+      "projectile_speed": 38.0,
+      "projectile_type": "arc_lance",
+      "warhead_id": "ap_precision",
+      "chain_count": 2,
+      "chain_range": 3.4,
+      "chain_falloff": 0.65,
+      "target_layers": [
+        "ground"
+      ],
+      "burst": 1,
+      "burst_delay": 0.0,
+      "muzzle_color": "#22D3EE"
+    },
+    "pact_bunker_cannon": {
+      "id": "pact_bunker_cannon",
+      "damage": 62.0,
+      "range": 7.2,
+      "cooldown": 1.65,
+      "projectile_speed": 14.0,
+      "projectile_type": "shell",
+      "warhead_id": "heavy_he",
+      "target_layers": [
+        "ground"
+      ],
+      "burst": 1,
+      "burst_delay": 0.0,
+      "muzzle_color": "#FB923C"
+    },
+    "aegis_mortar": {
+      "id": "aegis_mortar",
+      "damage": 76.0,
+      "range": 10.2,
+      "min_range": 2.6,
+      "cooldown": 3.4,
+      "projectile_speed": 9.2,
+      "projectile_type": "shell",
+      "arc_height": 2.1,
+      "must_stop_to_fire": true,
+      "fire_on_move": false,
+      "warhead_id": "artillery_he",
+      "target_layers": [
+        "ground"
+      ],
+      "burst": 1,
+      "burst_delay": 0.0,
+      "muzzle_color": "#38BDF8"
+    },
+    "iron_howitzer": {
+      "id": "iron_howitzer",
+      "damage": 68.0,
+      "range": 9.8,
+      "min_range": 2.8,
+      "cooldown": 3.6,
+      "projectile_speed": 8.6,
+      "projectile_type": "shell",
+      "arc_height": 2.4,
+      "must_stop_to_fire": true,
+      "fire_on_move": false,
+      "status_effect": "burn",
+      "status_duration": 4.0,
+      "status_dps": 12.0,
+      "warhead_id": "incendiary_warhead",
+      "target_layers": [
+        "ground"
+      ],
+      "burst": 1,
+      "burst_delay": 0.0,
+      "muzzle_color": "#F97316"
+    },
+    "emp_launcher": {
+      "id": "emp_launcher",
+      "damage": 38.0,
+      "range": 8.4,
+      "cooldown": 2.9,
+      "projectile_speed": 15.0,
+      "projectile_type": "arc_lance",
+      "status_effect": "emp",
+      "status_duration": 2.8,
+      "chain_count": 1,
+      "chain_range": 2.8,
+      "chain_falloff": 0.6,
+      "warhead_id": "emp_warhead",
+      "target_layers": [
+        "ground"
+      ],
+      "burst": 1,
+      "burst_delay": 0.0,
+      "muzzle_color": "#22D3EE"
+    },
+    "rocket_pod": {
+      "id": "rocket_pod",
+      "damage": 34.0,
+      "range": 6.4,
+      "cooldown": 1.85,
+      "projectile_speed": 12.5,
+      "projectile_type": "missile",
+      "arc_height": 0.45,
+      "homing": true,
+      "fire_on_move": true,
+      "warhead_id": "rocket_ap",
+      "target_layers": [
+        "ground"
+      ],
+      "burst": 2,
+      "burst_delay": 0.22,
+      "muzzle_color": "#FDE047"
+    },
+    "scout_autocannon": {
+      "id": "scout_autocannon",
+      "damage": 18.0,
+      "range": 5.8,
+      "cooldown": 0.65,
+      "projectile_speed": 19.0,
+      "projectile_type": "tracer",
+      "fire_on_move": true,
+      "warhead_id": "auto_cannon",
+      "target_layers": [
+        "ground",
+        "air"
+      ],
+      "burst": 2,
+      "burst_delay": 0.1,
+      "muzzle_color": "#60A5FA"
+    },
+    "aegis_sam_missile": {
+      "id": "aegis_sam_missile",
+      "damage": 28.0,
+      "range": 7.6,
+      "cooldown": 1.75,
+      "projectile_speed": 14.5,
+      "projectile_type": "missile",
+      "arc_height": 0.55,
+      "homing": true,
+      "fire_on_move": true,
+      "warhead_id": "flak_aa",
+      "target_layers": [
+        "ground",
+        "air"
+      ],
+      "burst": 2,
+      "burst_delay": 0.18,
+      "muzzle_color": "#38BDF8"
+    },
+    "iron_flak_cannon": {
+      "id": "iron_flak_cannon",
+      "damage": 22.0,
+      "range": 7.2,
+      "cooldown": 1.15,
+      "projectile_speed": 17.5,
+      "projectile_type": "shell",
+      "arc_height": 0.25,
+      "fire_on_move": true,
+      "status_effect": "slow",
+      "status_duration": 2.0,
+      "warhead_id": "flak_aa",
+      "target_layers": [
+        "ground",
+        "air"
+      ],
+      "burst": 2,
+      "burst_delay": 0.14,
+      "muzzle_color": "#FDBA74"
+    },
+    "aegis_prism_beam": {
+      "id": "aegis_prism_beam",
+      "damage": 74.0,
+      "range": 8.4,
+      "min_range": 1.6,
+      "cooldown": 2.9,
+      "projectile_speed": 42.0,
+      "projectile_type": "chain_beam",
+      "chain_count": 3,
+      "chain_range": 3.6,
+      "chain_falloff": 0.62,
+      "must_stop_to_fire": true,
+      "fire_on_move": false,
+      "warhead_id": "prism_chain",
+      "target_layers": [
+        "ground"
+      ],
+      "burst": 1,
+      "burst_delay": 0.0,
+      "muzzle_color": "#67E8F9"
+    },
+    "iron_titan_cannon": {
+      "id": "iron_titan_cannon",
+      "damage": 54.0,
+      "range": 6.8,
+      "cooldown": 2.35,
+      "projectile_speed": 13.0,
+      "projectile_type": "shell",
+      "fire_on_move": true,
+      "warhead_id": "heavy_he",
+      "target_layers": [
+        "ground",
+        "air"
+      ],
+      "burst": 2,
+      "burst_delay": 0.24,
+      "muzzle_color": "#EF4444"
+    },
+    "aegis_pillbox_mg": {
+      "id": "aegis_pillbox_mg",
+      "damage": 16.0,
+      "range": 6.2,
+      "cooldown": 0.72,
+      "projectile_speed": 22.0,
+      "projectile_type": "tracer",
+      "warhead_id": "kinetic_rifle",
+      "target_layers": [
+        "ground"
+      ],
+      "burst": 3,
+      "burst_delay": 0.09,
+      "muzzle_color": "#93C5FD"
+    },
+    "iron_cannon_shell": {
+      "id": "iron_cannon_shell",
+      "damage": 58.0,
+      "range": 7.4,
+      "cooldown": 1.55,
+      "projectile_speed": 16.0,
+      "projectile_type": "shell",
+      "warhead_id": "ap_precision",
+      "target_layers": [
+        "ground"
+      ],
+      "burst": 1,
+      "burst_delay": 0.0,
+      "muzzle_color": "#F97316"
+    },
+    "aegis_sam_turret": {
+      "id": "aegis_sam_turret",
+      "damage": 38.0,
+      "range": 9.2,
+      "cooldown": 1.65,
+      "projectile_speed": 16.5,
+      "projectile_type": "missile",
+      "arc_height": 0.65,
+      "homing": true,
+      "warhead_id": "flak_aa",
+      "target_layers": [
+        "air"
+      ],
+      "burst": 2,
+      "burst_delay": 0.16,
+      "muzzle_color": "#22D3EE"
+    },
+    "iron_flak_turret": {
+      "id": "iron_flak_turret",
+      "damage": 34.0,
+      "range": 9.0,
+      "cooldown": 1.25,
+      "projectile_speed": 18.0,
+      "projectile_type": "shell",
+      "arc_height": 0.3,
+      "status_effect": "slow",
+      "status_duration": 2.2,
+      "warhead_id": "flak_aa",
+      "target_layers": [
+        "air"
+      ],
+      "burst": 2,
+      "burst_delay": 0.15,
+      "muzzle_color": "#FB923C"
+    },
+    "aegis_medic_beam": {
+      "id": "aegis_medic_beam",
+      "damage": 0.0,
+      "range": 4.2,
+      "cooldown": 1.8,
+      "projectile_speed": 26.0,
+      "projectile_type": "heal_beam",
+      "target_friendly": true,
+      "status_effect": "heal",
+      "status_duration": 3.0,
+      "status_dps": 18.0,
+      "fire_on_move": true,
+      "warhead_id": "nano_heal",
+      "target_layers": [
+        "ground"
+      ],
+      "burst": 1,
+      "burst_delay": 0.0,
+      "muzzle_color": "#34D399"
+    },
+    "scout_bite": {
+      "id": "scout_bite",
+      "damage": 48.0,
+      "range": 1.35,
+      "cooldown": 0.75,
+      "projectile_speed": 24.0,
+      "projectile_type": "tracer",
+      "fire_on_move": true,
+      "warhead_id": "kinetic_rifle",
+      "target_layers": [
+        "ground"
+      ],
+      "burst": 1,
+      "burst_delay": 0.0,
+      "muzzle_color": "#FCA5A5"
+    },
+    "raider_mg": {
+      "id": "raider_mg",
+      "damage": 13.0,
+      "range": 5.2,
+      "cooldown": 0.58,
+      "projectile_speed": 20.0,
+      "projectile_type": "tracer",
+      "fire_on_move": true,
+      "warhead_id": "kinetic_rifle",
+      "target_layers": [
+        "ground"
+      ],
+      "burst": 2,
+      "burst_delay": 0.09,
+      "muzzle_color": "#FDE047"
+    },
+    "aegis_cryo_pulse": {
+      "id": "aegis_cryo_pulse",
+      "damage": 20.0,
+      "range": 5.8,
+      "cooldown": 1.45,
+      "projectile_speed": 17.0,
+      "projectile_type": "rail_bolt",
+      "fire_on_move": true,
+      "status_effect": "slow",
+      "status_duration": 2.4,
+      "warhead_id": "cryo_slow",
+      "target_layers": [
+        "ground"
+      ],
+      "burst": 1,
+      "burst_delay": 0.0,
+      "muzzle_color": "#67E8F9"
+    },
+    "apc_twin_mg": {
+      "id": "apc_twin_mg",
+      "damage": 14.0,
+      "range": 5.0,
+      "cooldown": 0.72,
+      "projectile_speed": 19.5,
+      "projectile_type": "tracer",
+      "fire_on_move": true,
+      "warhead_id": "auto_cannon",
+      "target_layers": [
+        "ground",
+        "air"
+      ],
+      "burst": 2,
+      "burst_delay": 0.1,
+      "muzzle_color": "#93C5FD"
+    },
+    "pact_harvester_mg": {
+      "id": "pact_harvester_mg",
+      "damage": 11.0,
+      "range": 4.2,
+      "cooldown": 0.9,
+      "projectile_speed": 18.0,
+      "projectile_type": "tracer",
+      "fire_on_move": true,
+      "warhead_id": "auto_cannon",
+      "target_layers": [
+        "ground"
+      ],
+      "burst": 2,
+      "burst_delay": 0.12,
+      "muzzle_color": "#FBBF24"
+    },
+    "naval_autocannon": {
+      "id": "naval_autocannon",
+      "damage": 20.0,
+      "range": 6.4,
+      "cooldown": 0.7,
+      "projectile_speed": 17.5,
+      "projectile_type": "tracer",
+      "fire_on_move": true,
+      "warhead_id": "auto_cannon",
+      "target_layers": [
+        "naval",
+        "ground",
+        "amphibious",
+        "air"
+      ],
+      "burst": 2,
+      "burst_delay": 0.1,
+      "muzzle_color": "#38BDF8"
+    },
+    "destroyer_deck_gun": {
+      "id": "destroyer_deck_gun",
+      "damage": 56.0,
+      "range": 8.4,
+      "cooldown": 1.85,
+      "projectile_speed": 14.0,
+      "projectile_type": "shell",
+      "fire_on_move": true,
+      "warhead_id": "heavy_he",
+      "target_layers": [
+        "naval",
+        "amphibious",
+        "ground"
+      ],
+      "burst": 1,
+      "burst_delay": 0.0,
+      "muzzle_color": "#FBBF24"
+    },
+    "depth_charge_mortar": {
+      "id": "depth_charge_mortar",
+      "damage": 64.0,
+      "range": 6.8,
+      "cooldown": 2.1,
+      "projectile_speed": 9.5,
+      "projectile_type": "depth_charge",
+      "arc_height": 1.2,
+      "fire_on_move": true,
+      "warhead_id": "depth_charge",
+      "target_layers": [
+        "sub",
+        "naval"
+      ],
+      "burst": 1,
+      "burst_delay": 0.0,
+      "muzzle_color": "#22D3EE"
+    },
+    "ship_aa_missile": {
+      "id": "ship_aa_missile",
+      "damage": 48.0,
+      "range": 10.5,
+      "cooldown": 1.35,
+      "projectile_speed": 15.0,
+      "projectile_type": "missile",
+      "homing": true,
+      "fire_on_move": true,
+      "warhead_id": "flak_aa",
+      "target_layers": [
+        "air"
+      ],
+      "burst": 2,
+      "burst_delay": 0.18,
+      "muzzle_color": "#60A5FA"
+    },
+    "flak_barge_cannon": {
+      "id": "flak_barge_cannon",
+      "damage": 44.0,
+      "range": 9.6,
+      "cooldown": 1.15,
+      "projectile_speed": 16.5,
+      "projectile_type": "flak_burst",
+      "fire_on_move": true,
+      "warhead_id": "flak_aa",
+      "target_layers": [
+        "air"
+      ],
+      "burst": 2,
+      "burst_delay": 0.14,
+      "muzzle_color": "#FB923C"
+    },
+    "torpedo_tube": {
+      "id": "torpedo_tube",
+      "damage": 78.0,
+      "range": 7.6,
+      "cooldown": 2.5,
+      "projectile_speed": 7.8,
+      "projectile_type": "torpedo",
+      "homing": true,
+      "fire_on_move": true,
+      "warhead_id": "torpedo",
+      "target_layers": [
+        "naval",
+        "sub",
+        "amphibious"
+      ],
+      "burst": 1,
+      "burst_delay": 0.0,
+      "muzzle_color": "#67E8F9"
+    },
+    "dreadnought_salvo": {
+      "id": "dreadnought_salvo",
+      "damage": 88.0,
+      "range": 13.5,
+      "min_range": 4.2,
+      "cooldown": 3.4,
+      "projectile_speed": 9.2,
+      "projectile_type": "missile",
+      "arc_height": 2.8,
+      "homing": false,
+      "fire_on_move": false,
+      "warhead_id": "artillery_he",
+      "target_layers": [
+        "ground",
+        "naval",
+        "amphibious"
+      ],
+      "burst": 2,
+      "burst_delay": 0.35,
+      "muzzle_color": "#F97316"
+    },
+    "carrier_drone_strike": {
+      "id": "carrier_drone_strike",
+      "damage": 72.0,
+      "range": 12.8,
+      "min_range": 3.8,
+      "cooldown": 3.1,
+      "projectile_speed": 10.6,
+      "projectile_type": "missile",
+      "arc_height": 2.1,
+      "homing": true,
+      "fire_on_move": false,
+      "warhead_id": "heavy_he",
+      "target_layers": [
+        "ground",
+        "naval",
+        "amphibious"
+      ],
+      "burst": 2,
+      "burst_delay": 0.28,
+      "muzzle_color": "#38BDF8"
+    },
+    "coastal_torpedo_gun": {
+      "id": "coastal_torpedo_gun",
+      "damage": 66.0,
+      "range": 8.8,
+      "cooldown": 2.0,
+      "projectile_speed": 8.5,
+      "projectile_type": "torpedo",
+      "homing": true,
+      "fire_on_move": true,
+      "warhead_id": "torpedo",
+      "target_layers": [
+        "naval",
+        "sub",
+        "amphibious",
+        "ground"
+      ],
+      "burst": 1,
+      "burst_delay": 0.0,
+      "muzzle_color": "#22D3EE"
+    },
+    "falcon_strike_missile": {
+      "id": "falcon_strike_missile",
+      "damage": 85.0,
+      "range": 8.2,
+      "cooldown": 0.45,
+      "projectile_speed": 20.0,
+      "projectile_type": "missile",
+      "homing": true,
+      "fire_on_move": true,
+      "warhead_id": "rocket_ap",
+      "target_layers": [
+        "ground",
+        "naval",
+        "amphibious"
+      ],
+      "burst": 2,
+      "burst_delay": 0.16,
+      "muzzle_color": "#38BDF8"
+    },
+    "mig_napalm_rocket": {
+      "id": "mig_napalm_rocket",
+      "damage": 72.0,
+      "range": 7.8,
+      "cooldown": 0.45,
+      "projectile_speed": 19.0,
+      "projectile_type": "missile",
+      "homing": false,
+      "fire_on_move": true,
+      "status_effect": "burn",
+      "status_duration": 3.0,
+      "status_dps": 14.0,
+      "warhead_id": "incendiary_warhead",
+      "target_layers": [
+        "ground",
+        "naval",
+        "amphibious"
+      ],
+      "burst": 2,
+      "burst_delay": 0.18,
+      "muzzle_color": "#FB923C"
+    },
+    "valkyrie_chain_gun": {
+      "id": "valkyrie_chain_gun",
+      "damage": 28.0,
+      "range": 6.5,
+      "cooldown": 0.55,
+      "projectile_speed": 24.0,
+      "projectile_type": "tracer",
+      "fire_on_move": true,
+      "warhead_id": "auto_cannon",
+      "target_layers": [
+        "ground",
+        "air",
+        "naval",
+        "amphibious"
+      ],
+      "burst": 2,
+      "burst_delay": 0.08,
+      "muzzle_color": "#60A5FA"
+    },
+    "hind_rotary_cannon": {
+      "id": "hind_rotary_cannon",
+      "damage": 34.0,
+      "range": 6.4,
+      "cooldown": 0.62,
+      "projectile_speed": 23.0,
+      "projectile_type": "tracer",
+      "fire_on_move": true,
+      "warhead_id": "rocket_ap",
+      "target_layers": [
+        "ground",
+        "naval",
+        "amphibious"
+      ],
+      "burst": 2,
+      "burst_delay": 0.10,
+      "muzzle_color": "#F97316"
+    },
+    "stratobomber_payload": {
+      "id": "stratobomber_payload",
+      "damage": 155.0,
+      "range": 3.2,
+      "cooldown": 1.85,
+      "projectile_speed": 13.5,
+      "projectile_type": "shell",
+      "arc_height": 0.25,
+      "fire_on_move": true,
+      "warhead_id": "artillery_he",
+      "target_layers": [
+        "ground",
+        "naval",
+        "amphibious"
+      ],
+      "burst": 2,
+      "burst_delay": 0.24,
+      "muzzle_color": "#93C5FD"
+    },
+    "dirigible_siege_bomb": {
+      "id": "dirigible_siege_bomb",
+      "damage": 175.0,
+      "range": 2.8,
+      "cooldown": 2.05,
+      "projectile_speed": 12.5,
+      "projectile_type": "shell",
+      "arc_height": 0.20,
+      "fire_on_move": true,
+      "status_effect": "burn",
+      "status_duration": 3.5,
+      "status_dps": 18.0,
+      "warhead_id": "incendiary_warhead",
+      "target_layers": [
+        "ground",
+        "naval",
+        "amphibious"
+      ],
+      "burst": 2,
+      "burst_delay": 0.26,
+      "muzzle_color": "#EF4444"
+    }
+  }
+}

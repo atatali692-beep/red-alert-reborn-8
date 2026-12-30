@@ -1,0 +1,266 @@
+{
+  "schema_version": "1.0.0",
+  "target_ogg_budget_mb": 12.0,
+  "estimated_total_mb": 0.673,
+  "music_stems": {
+    "menu": {
+      "title": "Command Briefing",
+      "target_mb": 1.4,
+      "loop": true,
+      "path": "res://assets/audio/music/menu.ogg",
+      "status": "present_original_synthesized",
+      "license": "Original Project Work \u2014 CC-BY-4.0 / Project Owner Owned"
+    },
+    "ambient": {
+      "title": "Frontier Watch",
+      "target_mb": 1.8,
+      "loop": true,
+      "path": "res://assets/audio/music/ambient.ogg",
+      "status": "present_original_synthesized",
+      "license": "Original Project Work \u2014 CC-BY-4.0 / Project Owner Owned"
+    },
+    "combat": {
+      "title": "Steel Horizon",
+      "target_mb": 1.8,
+      "loop": true,
+      "path": "res://assets/audio/music/combat.ogg",
+      "status": "present_original_synthesized",
+      "license": "Original Project Work \u2014 CC-BY-4.0 / Project Owner Owned"
+    }
+  },
+  "sfx": {
+    "ui_click": {
+      "cooldown": 0.04,
+      "priority": 1,
+      "pitch_jitter": 0.03,
+      "spatial": false,
+      "path": "res://assets/audio/sfx/ui_click.ogg",
+      "status": "present_original_synthesized",
+      "license": "Original Project Work \u2014 CC-BY-4.0 / Project Owner Owned"
+    },
+    "ui_order": {
+      "cooldown": 0.06,
+      "priority": 2,
+      "pitch_jitter": 0.04,
+      "spatial": false,
+      "path": "res://assets/audio/sfx/ui_order.ogg",
+      "status": "present_original_synthesized",
+      "license": "Original Project Work \u2014 CC-BY-4.0 / Project Owner Owned"
+    },
+    "ui_error": {
+      "cooldown": 0.14,
+      "priority": 2,
+      "pitch_jitter": 0.0,
+      "spatial": false,
+      "path": "res://assets/audio/sfx/ui_error.ogg",
+      "status": "present_original_synthesized",
+      "license": "Original Project Work \u2014 CC-BY-4.0 / Project Owner Owned"
+    },
+    "cannon_fire": {
+      "cooldown": 0.08,
+      "priority": 3,
+      "pitch_jitter": 0.08,
+      "spatial": true,
+      "path": "res://assets/audio/sfx/cannon_fire.ogg",
+      "status": "present_original_synthesized",
+      "license": "Original Project Work \u2014 CC-BY-4.0 / Project Owner Owned"
+    },
+    "mg_burst": {
+      "cooldown": 0.07,
+      "priority": 2,
+      "pitch_jitter": 0.1,
+      "spatial": true,
+      "path": "res://assets/audio/sfx/mg_burst.ogg",
+      "status": "present_original_synthesized",
+      "license": "Original Project Work \u2014 CC-BY-4.0 / Project Owner Owned"
+    },
+    "missile_launch": {
+      "cooldown": 0.1,
+      "priority": 3,
+      "pitch_jitter": 0.06,
+      "spatial": true,
+      "path": "res://assets/audio/sfx/missile_launch.ogg",
+      "status": "present_original_synthesized",
+      "license": "Original Project Work \u2014 CC-BY-4.0 / Project Owner Owned"
+    },
+    "arc_zap": {
+      "cooldown": 0.1,
+      "priority": 4,
+      "pitch_jitter": 0.05,
+      "spatial": true,
+      "path": "res://assets/audio/sfx/arc_zap.ogg",
+      "status": "present_original_synthesized",
+      "license": "Original Project Work \u2014 CC-BY-4.0 / Project Owner Owned"
+    },
+    "explosion_inf": {
+      "cooldown": 0.08,
+      "priority": 2,
+      "pitch_jitter": 0.12,
+      "spatial": true,
+      "path": "res://assets/audio/sfx/explosion_inf.ogg",
+      "status": "present_original_synthesized",
+      "license": "Original Project Work \u2014 CC-BY-4.0 / Project Owner Owned"
+    },
+    "explosion_veh": {
+      "cooldown": 0.09,
+      "priority": 4,
+      "pitch_jitter": 0.08,
+      "spatial": true,
+      "path": "res://assets/audio/sfx/explosion_veh.ogg",
+      "status": "present_original_synthesized",
+      "license": "Original Project Work \u2014 CC-BY-4.0 / Project Owner Owned"
+    },
+    "explosion_bld": {
+      "cooldown": 0.14,
+      "priority": 5,
+      "pitch_jitter": 0.06,
+      "spatial": true,
+      "path": "res://assets/audio/sfx/explosion_bld.ogg",
+      "status": "present_original_synthesized",
+      "license": "Original Project Work \u2014 CC-BY-4.0 / Project Owner Owned"
+    },
+    "crush_inf": {
+      "cooldown": 0.12,
+      "priority": 3,
+      "pitch_jitter": 0.09,
+      "spatial": true,
+      "path": "res://assets/audio/sfx/crush_inf.ogg",
+      "status": "present_original_synthesized",
+      "license": "Original Project Work \u2014 CC-BY-4.0 / Project Owner Owned"
+    },
+    "build_deploy": {
+      "cooldown": 0.16,
+      "priority": 4,
+      "pitch_jitter": 0.02,
+      "spatial": true,
+      "path": "res://assets/audio/sfx/build_deploy.ogg",
+      "status": "present_original_synthesized",
+      "license": "Original Project Work \u2014 CC-BY-4.0 / Project Owner Owned"
+    },
+    "repair_tick": {
+      "cooldown": 0.25,
+      "priority": 1,
+      "pitch_jitter": 0.04,
+      "spatial": true,
+      "path": "res://assets/audio/sfx/repair_tick.ogg",
+      "status": "present_original_synthesized",
+      "license": "Original Project Work \u2014 CC-BY-4.0 / Project Owner Owned"
+    }
+  },
+  "eva": {
+    "unit_ready": {
+      "caption": "Unit ready.",
+      "priority": 2,
+      "path": "res://assets/audio/eva/unit_ready.ogg",
+      "expected_path": "res://assets/audio/eva/unit_ready.ogg",
+      "status": "present_piper_public_domain",
+      "license": "Public Domain (LibriVox / Cori Samuel via Piper TTS en_GB-cori-high)",
+      "voice_model": "en_GB-cori-high (Piper TTS, MIT engine / Public Domain voice dataset)",
+      "duration_sec": 0.72
+    },
+    "building_ready": {
+      "caption": "Construction complete.",
+      "priority": 3,
+      "path": "res://assets/audio/eva/building_ready.ogg",
+      "expected_path": "res://assets/audio/eva/building_ready.ogg",
+      "status": "present_piper_public_domain",
+      "license": "Public Domain (LibriVox / Cori Samuel via Piper TTS en_GB-cori-high)",
+      "voice_model": "en_GB-cori-high (Piper TTS, MIT engine / Public Domain voice dataset)",
+      "duration_sec": 1.23
+    },
+    "building_placed": {
+      "caption": "Structure deployed.",
+      "priority": 2,
+      "path": "res://assets/audio/eva/building_placed.ogg",
+      "expected_path": "res://assets/audio/eva/building_placed.ogg",
+      "status": "present_piper_public_domain",
+      "license": "Public Domain (LibriVox / Cori Samuel via Piper TTS en_GB-cori-high)",
+      "voice_model": "en_GB-cori-high (Piper TTS, MIT engine / Public Domain voice dataset)",
+      "duration_sec": 1.08
+    },
+    "building_captured": {
+      "caption": "Structure captured!",
+      "priority": 4,
+      "path": "res://assets/audio/eva/building_captured.ogg",
+      "expected_path": "res://assets/audio/eva/building_captured.ogg",
+      "status": "present_piper_public_domain",
+      "license": "Public Domain (LibriVox / Cori Samuel via Piper TTS en_GB-cori-high)",
+      "voice_model": "en_GB-cori-high (Piper TTS, MIT engine / Public Domain voice dataset)",
+      "duration_sec": 1.09
+    },
+    "base_under_attack": {
+      "caption": "Warning: base under attack!",
+      "priority": 5,
+      "path": "res://assets/audio/eva/base_under_attack.ogg",
+      "expected_path": "res://assets/audio/eva/base_under_attack.ogg",
+      "status": "present_piper_public_domain",
+      "license": "Public Domain (LibriVox / Cori Samuel via Piper TTS en_GB-cori-high)",
+      "voice_model": "en_GB-cori-high (Piper TTS, MIT engine / Public Domain voice dataset)",
+      "duration_sec": 1.57
+    },
+    "low_power": {
+      "caption": "Warning: low power.",
+      "priority": 4,
+      "path": "res://assets/audio/eva/low_power.ogg",
+      "expected_path": "res://assets/audio/eva/low_power.ogg",
+      "status": "present_piper_public_domain",
+      "license": "Public Domain (LibriVox / Cori Samuel via Piper TTS en_GB-cori-high)",
+      "voice_model": "en_GB-cori-high (Piper TTS, MIT engine / Public Domain voice dataset)",
+      "duration_sec": 1.26
+    },
+    "insufficient_funds": {
+      "caption": "Insufficient funds.",
+      "priority": 2,
+      "path": "res://assets/audio/eva/insufficient_funds.ogg",
+      "expected_path": "res://assets/audio/eva/insufficient_funds.ogg",
+      "status": "present_piper_public_domain",
+      "license": "Public Domain (LibriVox / Cori Samuel via Piper TTS en_GB-cori-high)",
+      "voice_model": "en_GB-cori-high (Piper TTS, MIT engine / Public Domain voice dataset)",
+      "duration_sec": 1.33
+    },
+    "harvester_under_attack": {
+      "caption": "Harvester under attack!",
+      "priority": 4,
+      "path": "res://assets/audio/eva/harvester_under_attack.ogg",
+      "expected_path": "res://assets/audio/eva/harvester_under_attack.ogg",
+      "status": "present_piper_public_domain",
+      "license": "Public Domain (LibriVox / Cori Samuel via Piper TTS en_GB-cori-high)",
+      "voice_model": "en_GB-cori-high (Piper TTS, MIT engine / Public Domain voice dataset)",
+      "duration_sec": 1.26
+    },
+    "superweapon_detected": {
+      "caption": "Warning: superweapon detected!",
+      "priority": 6,
+      "path": "res://assets/audio/eva/superweapon_detected.ogg",
+      "expected_path": "res://assets/audio/eva/superweapon_detected.ogg",
+      "status": "present_piper_public_domain",
+      "license": "Public Domain (LibriVox / Cori Samuel via Piper TTS en_GB-cori-high)",
+      "voice_model": "en_GB-cori-high (Piper TTS, MIT engine / Public Domain voice dataset)",
+      "duration_sec": 1.9
+    },
+    "victory": {
+      "caption": "Mission accomplished.",
+      "priority": 6,
+      "path": "res://assets/audio/eva/victory.ogg",
+      "expected_path": "res://assets/audio/eva/victory.ogg",
+      "status": "present_piper_public_domain",
+      "license": "Public Domain (LibriVox / Cori Samuel via Piper TTS en_GB-cori-high)",
+      "voice_model": "en_GB-cori-high (Piper TTS, MIT engine / Public Domain voice dataset)",
+      "duration_sec": 1.13
+    },
+    "defeat": {
+      "caption": "Mission failed.",
+      "priority": 6,
+      "path": "res://assets/audio/eva/defeat.ogg",
+      "expected_path": "res://assets/audio/eva/defeat.ogg",
+      "status": "present_piper_public_domain",
+      "license": "Public Domain (LibriVox / Cori Samuel via Piper TTS en_GB-cori-high)",
+      "voice_model": "en_GB-cori-high (Piper TTS, MIT engine / Public Domain voice dataset)",
+      "duration_sec": 0.85
+    }
+  },
+  "present_sfx_count": 13,
+  "present_music_count": 3,
+  "present_eva_count": 11,
+  "missing_eva_count": 0
+}

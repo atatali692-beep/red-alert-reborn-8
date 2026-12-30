@@ -1,0 +1,868 @@
+{
+  "schema_version": "1.4.0",
+  "projection": "2:1 dimetric",
+  "tile_width": 128,
+  "tile_height": 64,
+  "terrain": {
+    "file": "res://assets/sprites/terrain_atlas.png",
+    "size": [
+      512,
+      512
+    ],
+    "tile_size": [
+      128,
+      64
+    ],
+    "tiles": {
+      "grass_a": [
+        0,
+        0,
+        128,
+        64
+      ],
+      "grass_b": [
+        128,
+        0,
+        128,
+        64
+      ],
+      "grass_wild": [
+        256,
+        0,
+        128,
+        64
+      ],
+      "dirt_edge": [
+        384,
+        0,
+        128,
+        64
+      ],
+      "road_ne_sw": [
+        0,
+        64,
+        128,
+        64
+      ],
+      "road_nw_se": [
+        128,
+        64,
+        128,
+        64
+      ],
+      "road_cross": [
+        256,
+        64,
+        128,
+        64
+      ],
+      "ore_ground": [
+        384,
+        64,
+        128,
+        64
+      ],
+      "water_a": [
+        0,
+        128,
+        128,
+        64
+      ],
+      "water_b": [
+        128,
+        128,
+        128,
+        64
+      ],
+      "bridge_deck": [
+        256,
+        128,
+        128,
+        64
+      ],
+      "cliff_rock": [
+        384,
+        128,
+        128,
+        64
+      ],
+      "shore_ne": [
+        0,
+        256,
+        128,
+        64
+      ],
+      "shore_se": [
+        128,
+        256,
+        128,
+        64
+      ],
+      "shore_sw": [
+        256,
+        256,
+        128,
+        64
+      ],
+      "shore_nw": [
+        384,
+        256,
+        128,
+        64
+      ],
+      "road_curve_ne_se": [
+        0,
+        320,
+        128,
+        64
+      ],
+      "road_curve_se_sw": [
+        128,
+        320,
+        128,
+        64
+      ],
+      "road_curve_sw_nw": [
+        256,
+        320,
+        128,
+        64
+      ],
+      "road_curve_nw_ne": [
+        384,
+        320,
+        128,
+        64
+      ],
+      "bridge_nw_se": [
+        0,
+        384,
+        128,
+        64
+      ],
+      "bridge_ne_sw": [
+        128,
+        384,
+        128,
+        64
+      ],
+      "dirt_patch_a": [
+        256,
+        384,
+        128,
+        64
+      ],
+      "dirt_patch_b": [
+        384,
+        384,
+        128,
+        64
+      ],
+      "ramp_nw_se": [
+        0,
+        448,
+        128,
+        64
+      ],
+      "ramp_ne_sw": [
+        128,
+        448,
+        128,
+        64
+      ],
+      "build_grid_ok": [
+        256,
+        448,
+        128,
+        64
+      ],
+      "build_grid_bad": [
+        384,
+        448,
+        128,
+        64
+      ],
+      "cliff_wall_l": [
+        0,
+        192,
+        128,
+        64
+      ],
+      "cliff_wall_r": [
+        128,
+        192,
+        128,
+        64
+      ],
+      "crater_decal": [
+        256,
+        192,
+        128,
+        64
+      ],
+      "selection_ring": [
+        384,
+        192,
+        128,
+        64
+      ]
+    }
+  },
+  "ore": {
+    "file": "res://assets/sprites/ore_atlas.png",
+    "size": [
+      512,
+      128
+    ],
+    "frame_size": [
+      128,
+      128
+    ],
+    "frames": {
+      "ore_high": [
+        0,
+        0,
+        128,
+        128
+      ],
+      "ore_med": [
+        128,
+        0,
+        128,
+        128
+      ],
+      "ore_low": [
+        256,
+        0,
+        128,
+        128
+      ],
+      "ore_rich": [
+        384,
+        0,
+        128,
+        128
+      ]
+    }
+  },
+  "buildings": {
+    "file": "res://assets/sprites/buildings_atlas.png",
+    "size": [
+      1024,
+      1024
+    ],
+    "buildings": {
+      "hq_aegis": {
+        "rect": [
+          0,
+          0,
+          448,
+          416
+        ],
+        "anchor": [
+          0.5,
+          0.74
+        ]
+      },
+      "hq_pact": {
+        "rect": [
+          448,
+          0,
+          448,
+          416
+        ],
+        "anchor": [
+          0.5,
+          0.74
+        ]
+      },
+      "barracks_aegis": {
+        "rect": [
+          0,
+          416,
+          320,
+          296
+        ],
+        "anchor": [
+          0.5,
+          0.74
+        ]
+      },
+      "power_aegis": {
+        "rect": [
+          320,
+          416,
+          320,
+          296
+        ],
+        "anchor": [
+          0.5,
+          0.74
+        ]
+      },
+      "barracks_pact": {
+        "rect": [
+          640,
+          416,
+          320,
+          296
+        ],
+        "anchor": [
+          0.5,
+          0.74
+        ]
+      },
+      "refinery_aegis": {
+        "rect": [
+          0,
+          712,
+          320,
+          296
+        ],
+        "anchor": [
+          0.5,
+          0.74
+        ]
+      },
+      "factory_aegis": {
+        "rect": [
+          320,
+          712,
+          320,
+          296
+        ],
+        "anchor": [
+          0.5,
+          0.74
+        ]
+      },
+      "turret_aegis": {
+        "rect": [
+          640,
+          712,
+          320,
+          296
+        ],
+        "anchor": [
+          0.5,
+          0.74
+        ]
+      }
+    }
+  },
+  "buildings_stage6": {
+    "file": "res://assets/sprites/buildings_stage6_atlas.png",
+    "size": [
+      1024,
+      512
+    ],
+    "buildings": {
+      "radar_aegis": {
+        "rect": [
+          0,
+          0,
+          340,
+          384
+        ],
+        "anchor": [
+          0.5,
+          0.78
+        ]
+      },
+      "spire_aegis": {
+        "rect": [
+          340,
+          0,
+          340,
+          384
+        ],
+        "anchor": [
+          0.5,
+          0.8
+        ]
+      },
+      "turret_pact": {
+        "rect": [
+          680,
+          0,
+          340,
+          384
+        ],
+        "anchor": [
+          0.5,
+          0.74
+        ]
+      }
+    }
+  },
+  "explosion": {
+    "file": "res://assets/sprites/explosion_atlas.png",
+    "size": [
+      512,
+      512
+    ],
+    "frame_size": [
+      128,
+      128
+    ],
+    "cols": 4,
+    "rows": 4,
+    "frame_count": 16
+  },
+  "vehicles": {
+    "tank_aegis": {
+      "file": "res://assets/sprites/vanguard_tank_atlas.png",
+      "size": [
+        1024,
+        512
+      ],
+      "frame_size": [
+        256,
+        256
+      ],
+      "directions": 8,
+      "dir_order": [
+        "SE",
+        "S",
+        "SW",
+        "W",
+        "NW",
+        "N",
+        "NE",
+        "E"
+      ],
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        0.5,
+        0.56
+      ]
+    },
+    "tank_pact": {
+      "file": "res://assets/sprites/ironclad_tank_atlas.png",
+      "size": [
+        1024,
+        512
+      ],
+      "frame_size": [
+        256,
+        256
+      ],
+      "directions": 8,
+      "dir_order": [
+        "SE",
+        "S",
+        "SW",
+        "W",
+        "NW",
+        "N",
+        "NE",
+        "E"
+      ],
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        0.5,
+        0.56
+      ]
+    },
+    "harvester_aegis": {
+      "file": "res://assets/sprites/harvester_atlas.png",
+      "size": [
+        1024,
+        512
+      ],
+      "frame_size": [
+        256,
+        256
+      ],
+      "directions": 8,
+      "dir_order": [
+        "SE",
+        "S",
+        "SW",
+        "W",
+        "NW",
+        "N",
+        "NE",
+        "E"
+      ],
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        0.5,
+        0.56
+      ]
+    }
+  },
+  "infantry": {
+    "file": "res://assets/sprites/infantry_atlas.png",
+    "size": [
+      1024,
+      512
+    ],
+    "frame_size": [
+      128,
+      128
+    ],
+    "dir_order": [
+      "SE",
+      "S",
+      "SW",
+      "W",
+      "NW",
+      "N",
+      "NE",
+      "E"
+    ],
+    "units": {
+      "infantry_aegis": {
+        "row_idle": 0,
+        "row_fire": 1,
+        "anchor": [
+          0.5,
+          0.9
+        ]
+      },
+      "infantry_pact": {
+        "row_idle": 2,
+        "row_fire": 3,
+        "anchor": [
+          0.5,
+          0.9
+        ]
+      }
+    }
+  },
+  "naval_air": {
+    "file": "res://assets/sprites/naval_air_atlas.png",
+    "size": [
+      1024,
+      512
+    ],
+    "frame_size": [
+      256,
+      256
+    ],
+    "facing": "SE",
+    "frames": {
+      "aegis_warship": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "pact_dreadnought": [
+        256,
+        0,
+        256,
+        256
+      ],
+      "attack_sub": [
+        512,
+        0,
+        256,
+        256
+      ],
+      "strike_jet": [
+        0,
+        256,
+        256,
+        256
+      ],
+      "gunship_heli": [
+        256,
+        256,
+        256,
+        256
+      ],
+      "war_dirigible": [
+        512,
+        256,
+        256,
+        256
+      ],
+      "landing_craft": [
+        768,
+        0,
+        256,
+        256
+      ],
+      "transport_heli": [
+        768,
+        256,
+        256,
+        256
+      ]
+    }
+  },
+  "buildings_phase4": {
+    "file": "res://assets/sprites/buildings_phase4_atlas.png",
+    "size": [
+      1024,
+      1024
+    ],
+    "buildings": {
+      "shipyard_naval": {
+        "rect": [
+          0,
+          0,
+          512,
+          512
+        ],
+        "anchor": [
+          0.5,
+          0.70
+        ]
+      },
+      "airbase_ops": {
+        "rect": [
+          512,
+          0,
+          512,
+          512
+        ],
+        "anchor": [
+          0.5,
+          0.70
+        ]
+      },
+      "tech_lab": {
+        "rect": [
+          0,
+          512,
+          512,
+          512
+        ],
+        "anchor": [
+          0.5,
+          0.74
+        ]
+      },
+      "repair_depot": {
+        "rect": [
+          512,
+          512,
+          512,
+          512
+        ],
+        "anchor": [
+          0.5,
+          0.70
+        ]
+      }
+    }
+  },
+  "buildings_phase5": {
+    "file": "res://assets/sprites/buildings_phase5_atlas.png",
+    "size": [
+      768,
+      512
+    ],
+    "buildings": {
+      "oil_derrick": {
+        "rect": [
+          0,
+          0,
+          256,
+          256
+        ],
+        "anchor": [
+          0.5,
+          0.74
+        ]
+      },
+      "ore_silo": {
+        "rect": [
+          256,
+          0,
+          256,
+          256
+        ],
+        "anchor": [
+          0.5,
+          0.76
+        ]
+      },
+      "concrete_wall": {
+        "rect": [
+          512,
+          0,
+          256,
+          256
+        ],
+        "anchor": [
+          0.5,
+          0.74
+        ]
+      },
+      "security_gate": {
+        "rect": [
+          0,
+          256,
+          256,
+          256
+        ],
+        "anchor": [
+          0.5,
+          0.76
+        ]
+      },
+      "sam_battery": {
+        "rect": [
+          256,
+          256,
+          256,
+          256
+        ],
+        "anchor": [
+          0.5,
+          0.74
+        ]
+      },
+      "mg_pillbox": {
+        "rect": [
+          512,
+          256,
+          256,
+          256
+        ],
+        "anchor": [
+          0.5,
+          0.72
+        ]
+      }
+    }
+  },
+  "vehicles_phase6": {
+    "file": "res://assets/sprites/vehicles_phase6_atlas.png",
+    "size": [
+      768,
+      512
+    ],
+    "frame_size": [
+      256,
+      256
+    ],
+    "facing": "SE",
+    "frames": {
+      "mcv_crawler": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "artillery_mlrs": [
+        256,
+        0,
+        256,
+        256
+      ],
+      "prism_tank": [
+        512,
+        0,
+        256,
+        256
+      ],
+      "titan_mammoth": [
+        0,
+        256,
+        256,
+        256
+      ],
+      "aa_flak_truck": [
+        256,
+        256,
+        256,
+        256
+      ],
+      "apc_scout": [
+        512,
+        256,
+        256,
+        256
+      ]
+    }
+  },
+  "buildings_phase7": {
+    "file": "res://assets/sprites/buildings_phase7_atlas.png",
+    "size": [
+      768,
+      512
+    ],
+    "buildings": {
+      "tech_hospital": {
+        "rect": [
+          0,
+          0,
+          256,
+          256
+        ],
+        "anchor": [
+          0.5,
+          0.74
+        ]
+      },
+      "civ_garrison": {
+        "rect": [
+          256,
+          0,
+          256,
+          256
+        ],
+        "anchor": [
+          0.5,
+          0.76
+        ]
+      },
+      "iron_reactor": {
+        "rect": [
+          512,
+          0,
+          256,
+          256
+        ],
+        "anchor": [
+          0.5,
+          0.76
+        ]
+      },
+      "iron_barracks": {
+        "rect": [
+          0,
+          256,
+          256,
+          256
+        ],
+        "anchor": [
+          0.5,
+          0.74
+        ]
+      },
+      "iron_refinery": {
+        "rect": [
+          256,
+          256,
+          256,
+          256
+        ],
+        "anchor": [
+          0.5,
+          0.74
+        ]
+      },
+      "iron_tesla_coil": {
+        "rect": [
+          512,
+          256,
+          256,
+          256
+        ],
+        "anchor": [
+          0.5,
+          0.80
+        ]
+      }
+    }
+  }
+}

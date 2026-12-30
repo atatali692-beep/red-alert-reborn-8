@@ -1,0 +1,310 @@
+{
+  "map_id": "crescent_delta_128",
+  "title": "Crescent Delta (Large)",
+  "biome": "delta_river",
+  "width": 128,
+  "height": 128,
+  "camera_focus": [
+    22.0,
+    102.0
+  ],
+  "player_base_origin": [
+    14,
+    98
+  ],
+  "enemy_base_origin": [
+    104,
+    18
+  ],
+  "spawn_points": [
+    [14, 98],
+    [104, 18],
+    [46, 18],
+    [80, 108]
+  ],
+  "features": [
+    {
+      "op": "dirt_scatter",
+      "seed": 107,
+      "count": 210,
+      "radius": 2
+    },
+    {
+      "op": "dirt_scatter",
+      "seed": 211,
+      "count": 140,
+      "radius": 1
+    },
+    {
+      "op": "organic_river",
+      "points": [
+        [
+          6,
+          6
+        ],
+        [
+          34,
+          40
+        ],
+        [
+          64,
+          64
+        ],
+        [
+          94,
+          88
+        ],
+        [
+          122,
+          122
+        ]
+      ],
+      "half_width": 4.2,
+      "wobble_freq": 0.085,
+      "wobble_amp": 5.5,
+      "seed": 14
+    },
+    {
+      "op": "rect",
+      "x": 24,
+      "y": 32,
+      "w": 22,
+      "h": 5,
+      "terrain": "bridge",
+      "elevation": 0,
+      "only_on": [
+        "water"
+      ]
+    },
+    {
+      "op": "rect",
+      "x": 54,
+      "y": 60,
+      "w": 22,
+      "h": 6,
+      "terrain": "bridge",
+      "elevation": 0,
+      "only_on": [
+        "water"
+      ]
+    },
+    {
+      "op": "rect",
+      "x": 86,
+      "y": 84,
+      "w": 22,
+      "h": 5,
+      "terrain": "bridge",
+      "elevation": 0,
+      "only_on": [
+        "water"
+      ]
+    },
+    {
+      "op": "line",
+      "points": [
+        [
+          16,
+          98
+        ],
+        [
+          16,
+          34
+        ],
+        [
+          52,
+          34
+        ],
+        [
+          104,
+          34
+        ],
+        [
+          104,
+          18
+        ]
+      ],
+      "width": 2,
+      "terrain": "road",
+      "keep_bridge": true
+    },
+    {
+      "op": "line",
+      "points": [
+        [
+          16,
+          98
+        ],
+        [
+          58,
+          98
+        ],
+        [
+          58,
+          63
+        ],
+        [
+          104,
+          63
+        ],
+        [
+          104,
+          18
+        ]
+      ],
+      "width": 2,
+      "terrain": "road",
+      "keep_bridge": true
+    },
+    {
+      "op": "line",
+      "points": [
+        [
+          58,
+          98
+        ],
+        [
+          104,
+          86
+        ],
+        [
+          104,
+          63
+        ]
+      ],
+      "width": 2,
+      "terrain": "road",
+      "keep_bridge": true
+    },
+    {
+      "op": "rect",
+      "x": 8,
+      "y": 62,
+      "w": 16,
+      "h": 14,
+      "terrain": "cliff",
+      "elevation": 2
+    },
+    {
+      "op": "rect",
+      "x": 11,
+      "y": 65,
+      "w": 10,
+      "h": 8,
+      "terrain": "grass",
+      "elevation": 2
+    },
+    {
+      "op": "rect",
+      "x": 14,
+      "y": 73,
+      "w": 4,
+      "h": 3,
+      "terrain": "ramp",
+      "elevation": 1
+    },
+    {
+      "op": "rect",
+      "x": 104,
+      "y": 50,
+      "w": 16,
+      "h": 14,
+      "terrain": "cliff",
+      "elevation": 2
+    },
+    {
+      "op": "rect",
+      "x": 107,
+      "y": 53,
+      "w": 10,
+      "h": 8,
+      "terrain": "grass",
+      "elevation": 2
+    },
+    {
+      "op": "rect",
+      "x": 110,
+      "y": 49,
+      "w": 4,
+      "h": 3,
+      "terrain": "ramp",
+      "elevation": 1
+    },
+    {
+      "op": "ellipse",
+      "cx": 42,
+      "cy": 106,
+      "rx": 6,
+      "ry": 4,
+      "terrain": "cliff",
+      "elevation": 1
+    },
+    {
+      "op": "ellipse",
+      "cx": 86,
+      "cy": 22,
+      "rx": 6,
+      "ry": 4,
+      "terrain": "cliff",
+      "elevation": 1
+    },
+    {
+      "op": "ore_field",
+      "cx": 18,
+      "cy": 84,
+      "radius": 5,
+      "richness": 1050
+    },
+    {
+      "op": "ore_field",
+      "cx": 36,
+      "cy": 108,
+      "radius": 4,
+      "richness": 980
+    },
+    {
+      "op": "ore_field",
+      "cx": 108,
+      "cy": 34,
+      "radius": 5,
+      "richness": 1050
+    },
+    {
+      "op": "ore_field",
+      "cx": 90,
+      "cy": 14,
+      "radius": 4,
+      "richness": 980
+    },
+    {
+      "op": "ore_field",
+      "cx": 44,
+      "cy": 72,
+      "radius": 5,
+      "richness": 1200,
+      "ore_type": "gems"
+    },
+    {
+      "op": "ore_field",
+      "cx": 84,
+      "cy": 54,
+      "radius": 5,
+      "richness": 1200,
+      "ore_type": "gems"
+    },
+    {
+      "op": "ore_field",
+      "cx": 16,
+      "cy": 69,
+      "radius": 3,
+      "richness": 1300
+    },
+    {
+      "op": "ore_field",
+      "cx": 112,
+      "cy": 57,
+      "radius": 3,
+      "richness": 1300
+    }
+  ]
+}

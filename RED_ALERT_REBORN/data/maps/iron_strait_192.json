@@ -1,0 +1,359 @@
+{
+  "map_id": "iron_strait_192",
+  "title": "Iron Strait (Naval 192)",
+  "biome": "tropical",
+  "width": 192,
+  "height": 192,
+  "starting_credits": 8500,
+  "camera_focus": [
+    48.0,
+    148.0
+  ],
+  "player_base_origin": [
+    36,
+    142
+  ],
+  "enemy_base_origin": [
+    144,
+    38
+  ],
+  "spawn_points": [
+    [36, 142],
+    [144, 38],
+    [36, 36],
+    [156, 156]
+  ],
+  "features": [
+    {
+      "op": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 192,
+      "terrain": "water",
+      "elevation": 0
+    },
+    {
+      "op": "ellipse",
+      "cx": 56,
+      "cy": 146,
+      "rx": 44,
+      "ry": 32,
+      "terrain": "grass",
+      "elevation": 0
+    },
+    {
+      "op": "ellipse",
+      "cx": 136,
+      "cy": 46,
+      "rx": 44,
+      "ry": 32,
+      "terrain": "grass",
+      "elevation": 0
+    },
+    {
+      "op": "ellipse",
+      "cx": 96,
+      "cy": 96,
+      "rx": 30,
+      "ry": 26,
+      "terrain": "grass",
+      "elevation": 0
+    },
+    {
+      "op": "ellipse",
+      "cx": 36,
+      "cy": 36,
+      "rx": 22,
+      "ry": 20,
+      "terrain": "grass",
+      "elevation": 0
+    },
+    {
+      "op": "ellipse",
+      "cx": 156,
+      "cy": 156,
+      "rx": 22,
+      "ry": 20,
+      "terrain": "grass",
+      "elevation": 0
+    },
+    {
+      "op": "rect",
+      "x": 54,
+      "y": 46,
+      "w": 26,
+      "h": 4,
+      "terrain": "bridge",
+      "elevation": 0,
+      "only_on": ["water"]
+    },
+    {
+      "op": "rect",
+      "x": 76,
+      "y": 46,
+      "w": 4,
+      "h": 34,
+      "terrain": "bridge",
+      "elevation": 0,
+      "only_on": ["water"]
+    },
+    {
+      "op": "rect",
+      "x": 140,
+      "y": 94,
+      "w": 4,
+      "h": 46,
+      "terrain": "bridge",
+      "elevation": 0,
+      "only_on": ["water"]
+    },
+    {
+      "op": "rect",
+      "x": 122,
+      "y": 94,
+      "w": 22,
+      "h": 4,
+      "terrain": "bridge",
+      "elevation": 0,
+      "only_on": ["water"]
+    },
+    {
+      "op": "ore_field",
+      "cx": 24,
+      "cy": 26,
+      "radius": 4,
+      "richness": 1000
+    },
+    {
+      "op": "ore_field",
+      "cx": 168,
+      "cy": 166,
+      "radius": 4,
+      "richness": 1000
+    },
+    {
+      "op": "rect",
+      "x": 38,
+      "y": 110,
+      "w": 13,
+      "h": 30,
+      "terrain": "water",
+      "elevation": 0
+    },
+    {
+      "op": "rect",
+      "x": 138,
+      "y": 10,
+      "w": 13,
+      "h": 26,
+      "terrain": "water",
+      "elevation": 0
+    },
+    {
+      "op": "dirt_scatter",
+      "seed": 21,
+      "count": 85,
+      "radius": 2
+    },
+    {
+      "op": "rect",
+      "x": 94,
+      "y": 116,
+      "w": 3,
+      "h": 22,
+      "terrain": "bridge",
+      "elevation": 0,
+      "only_on": [
+        "water"
+      ]
+    },
+    {
+      "op": "rect",
+      "x": 94,
+      "y": 54,
+      "w": 3,
+      "h": 22,
+      "terrain": "bridge",
+      "elevation": 0,
+      "only_on": [
+        "water"
+      ]
+    },
+    {
+      "op": "rect",
+      "x": 70,
+      "y": 106,
+      "w": 3,
+      "h": 22,
+      "terrain": "bridge",
+      "elevation": 0,
+      "only_on": [
+        "water"
+      ]
+    },
+    {
+      "op": "rect",
+      "x": 119,
+      "y": 64,
+      "w": 3,
+      "h": 22,
+      "terrain": "bridge",
+      "elevation": 0,
+      "only_on": [
+        "water"
+      ]
+    },
+    {
+      "op": "line",
+      "points": [
+        [38, 146],
+        [71, 146],
+        [71, 108],
+        [95, 108],
+        [95, 84],
+        [120, 84],
+        [120, 46],
+        [146, 46]
+      ],
+      "width": 2,
+      "terrain": "road",
+      "keep_bridge": true
+    },
+    {
+      "op": "line",
+      "points": [
+        [71, 146],
+        [95, 146],
+        [95, 108]
+      ],
+      "width": 2,
+      "terrain": "road",
+      "keep_bridge": true
+    },
+    {
+      "op": "line",
+      "points": [
+        [95, 84],
+        [95, 46],
+        [120, 46]
+      ],
+      "width": 2,
+      "terrain": "road",
+      "keep_bridge": true
+    },
+    {
+      "op": "rect",
+      "x": 20,
+      "y": 152,
+      "w": 10,
+      "h": 8,
+      "terrain": "cliff",
+      "elevation": 2
+    },
+    {
+      "op": "rect",
+      "x": 24,
+      "y": 150,
+      "w": 3,
+      "h": 2,
+      "terrain": "ramp",
+      "elevation": 1
+    },
+    {
+      "op": "rect",
+      "x": 24,
+      "y": 152,
+      "w": 3,
+      "h": 2,
+      "terrain": "ramp",
+      "elevation": 2
+    },
+    {
+      "op": "rect",
+      "x": 162,
+      "y": 30,
+      "w": 10,
+      "h": 8,
+      "terrain": "cliff",
+      "elevation": 2
+    },
+    {
+      "op": "rect",
+      "x": 164,
+      "y": 38,
+      "w": 3,
+      "h": 2,
+      "terrain": "ramp",
+      "elevation": 1
+    },
+    {
+      "op": "rect",
+      "x": 164,
+      "y": 36,
+      "w": 3,
+      "h": 2,
+      "terrain": "ramp",
+      "elevation": 2
+    },
+    {
+      "op": "ore_field",
+      "cx": 30,
+      "cy": 134,
+      "radius": 5,
+      "richness": 1100
+    },
+    {
+      "op": "ore_field",
+      "cx": 160,
+      "cy": 58,
+      "radius": 5,
+      "richness": 1100
+    },
+    {
+      "op": "ore_field",
+      "cx": 96,
+      "cy": 96,
+      "radius": 5,
+      "richness": 1500,
+      "ore_type": "gems"
+    },
+    {
+      "op": "ore_field",
+      "cx": 58,
+      "cy": 162,
+      "radius": 4,
+      "richness": 950
+    },
+    {
+      "op": "ore_field",
+      "cx": 134,
+      "cy": 30,
+      "radius": 4,
+      "richness": 950
+    }
+  ],
+  "player_buildings": [
+    { "type": "aegis_command_hub", "cell": [36, 142] },
+    { "type": "aegis_power_core", "cell": [41, 142] },
+    { "type": "aegis_barracks", "cell": [36, 147] },
+    { "type": "aegis_refinery", "cell": [30, 142] }
+  ],
+  "player_units": [
+    { "type": "aegis_harvester", "cell": [31, 137] },
+    { "type": "aegis_vanguard", "cell": [46, 146] },
+    { "type": "aegis_engineer", "cell": [41, 148] },
+    { "type": "aegis_corvette", "cell": [44, 132] }
+  ],
+  "enemy_buildings": [
+    { "type": "iron_outpost_hq", "cell": [144, 38] },
+    { "type": "iron_power_plant", "cell": [149, 38] },
+    { "type": "iron_barracks", "cell": [144, 43] },
+    { "type": "iron_refinery", "cell": [152, 43] }
+  ],
+  "enemy_units": [
+    { "type": "iron_harvester", "cell": [158, 52] },
+    { "type": "iron_brawler", "cell": [140, 42] },
+    { "type": "iron_patrol_boat", "cell": [144, 28] }
+  ]
+}

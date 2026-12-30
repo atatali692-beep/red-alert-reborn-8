@@ -1,0 +1,100 @@
+{
+  "team_colors": [
+    { "id": "blue", "name": "Cobalt Blue", "hex": "#2563EB", "light": "#93C5FD", "dark": "#1E3A8A" },
+    { "id": "red", "name": "Crimson Red", "hex": "#DC2626", "light": "#FCA5A5", "dark": "#7F1D1D" },
+    { "id": "gold", "name": "Desert Gold", "hex": "#EAB308", "light": "#FDE047", "dark": "#713F12" },
+    { "id": "green", "name": "Emerald Green", "hex": "#16A34A", "light": "#86EFAC", "dark": "#14532D" },
+    { "id": "teal", "name": "Levantine Teal", "hex": "#0D9488", "light": "#5EEAD4", "dark": "#134E4A" },
+    { "id": "orange", "name": "Canyon Orange", "hex": "#EA580C", "light": "#FDBA74", "dark": "#7C2D12" },
+    { "id": "purple", "name": "Imperial Violet", "hex": "#9333EA", "light": "#D8B4FE", "dark": "#581C87" },
+    { "id": "silver", "name": "Arctic Silver", "hex": "#94A3B8", "light": "#E2E8F0", "dark": "#334155" }
+  ],
+  "factions": {
+    "aegis_alliance": {
+      "id": "aegis_alliance",
+      "name": "Aegis Alliance",
+      "role": "Technology, precision weapons, advanced defenses, rapid optics",
+      "primary_color": "#2563EB",
+      "secondary_color": "#93C5FD",
+      "dark_color": "#1E3A8A",
+      "strengths": ["Precision AP cannons", "Fast turret tracking", "Efficient economy"],
+      "subfactions": [
+        {
+          "id": "valeria",
+          "name": "Federation of Valeria",
+          "name_ar": "اتحاد فاليريا",
+          "tag": "VAL",
+          "specialty": "+8% Build Speed",
+          "bonuses": { "build_speed_mult": 1.08 }
+        },
+        {
+          "id": "levant_republic",
+          "name": "Levant Maritime Republic",
+          "name_ar": "جمهورية المشرق البحرية",
+          "tag": "LMR",
+          "specialty": "+15% Harvest Speed, +10% Ore Yield",
+          "bonuses": { "harvest_speed_mult": 1.15, "ore_yield_mult": 1.10 }
+        },
+        {
+          "id": "oasis_accord",
+          "name": "Oasis Accord",
+          "name_ar": "تحالف الواحة",
+          "tag": "OAS",
+          "specialty": "+12% Vehicle Speed, -5% Vehicle Cost",
+          "bonuses": { "vehicle_speed_mult": 1.12, "vehicle_cost_mult": 0.95 }
+        },
+        {
+          "id": "boreal_union",
+          "name": "Boreal Union",
+          "name_ar": "الاتحاد الشمالي",
+          "tag": "BOR",
+          "specialty": "+10% Vehicle Armor HP",
+          "bonuses": { "vehicle_hp_mult": 1.10 }
+        }
+      ]
+    },
+    "iron_pact": {
+      "id": "iron_pact",
+      "name": "Iron Pact",
+      "role": "Heavy armored warfare, durable hulls, heavy artillery, aggressive expansion",
+      "primary_color": "#DC2626",
+      "secondary_color": "#FCA5A5",
+      "dark_color": "#7F1D1D",
+      "strengths": ["Thick reactive armor", "High splash damage", "Low-cost infantry swarms"],
+      "subfactions": [
+        {
+          "id": "krasnograd",
+          "name": "Krasnograd Republic",
+          "name_ar": "جمهورية كراسنوغراد",
+          "tag": "KRS",
+          "specialty": "+10% Vehicle Armor HP",
+          "bonuses": { "vehicle_hp_mult": 1.10 }
+        },
+        {
+          "id": "al_qasr",
+          "name": "Al-Qasr Vanguard",
+          "name_ar": "طليعة القصر",
+          "tag": "QSR",
+          "specialty": "+12% Infantry HP, +10% Build Speed",
+          "bonuses": { "infantry_hp_mult": 1.12, "build_speed_mult": 1.10 }
+        },
+        {
+          "id": "dune_syndicate",
+          "name": "Dune Syndicate",
+          "name_ar": "نقابة الكثبان",
+          "tag": "DUN",
+          "specialty": "+15% Vehicle Speed, +12% Ore Yield",
+          "bonuses": { "vehicle_speed_mult": 1.15, "ore_yield_mult": 1.12 }
+        },
+        {
+          "id": "valkyr_steel",
+          "name": "Valkyr Steelworks",
+          "name_ar": "فولاذ فالكير",
+          "tag": "VLK",
+          "specialty": "-10% Vehicle Cost, -8% Infantry Cost",
+          "bonuses": { "vehicle_cost_mult": 0.90, "infantry_cost_mult": 0.92 }
+        }
+      ]
+    }
+  }
+}

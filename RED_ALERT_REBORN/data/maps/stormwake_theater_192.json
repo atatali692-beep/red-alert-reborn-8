@@ -1,0 +1,361 @@
+{
+  "map_id": "stormwake_theater_192",
+  "title": "Stormwake Theater (Huge)",
+  "biome": "epic_theater",
+  "width": 192,
+  "height": 192,
+  "camera_focus": [
+    28.0,
+    158.0
+  ],
+  "player_base_origin": [
+    18,
+    154
+  ],
+  "enemy_base_origin": [
+    162,
+    22
+  ],
+  "spawn_points": [
+    [18, 154],
+    [162, 22],
+    [52, 24],
+    [138, 166]
+  ],
+  "features": [
+    {
+      "op": "dirt_scatter",
+      "seed": 313,
+      "count": 420,
+      "radius": 2
+    },
+    {
+      "op": "dirt_scatter",
+      "seed": 509,
+      "count": 260,
+      "radius": 1
+    },
+    {
+      "op": "organic_river",
+      "points": [
+        [
+          6,
+          50
+        ],
+        [
+          42,
+          62
+        ],
+        [
+          74,
+          42
+        ],
+        [
+          116,
+          40
+        ],
+        [
+          160,
+          68
+        ],
+        [
+          186,
+          118
+        ]
+      ],
+      "half_width": 4.8,
+      "wobble_freq": 0.06,
+      "wobble_amp": 7.0,
+      "seed": 31
+    },
+    {
+      "op": "organic_river",
+      "points": [
+        [
+          6,
+          86
+        ],
+        [
+          34,
+          124
+        ],
+        [
+          78,
+          150
+        ],
+        [
+          122,
+          148
+        ],
+        [
+          156,
+          124
+        ],
+        [
+          186,
+          134
+        ]
+      ],
+      "half_width": 4.8,
+      "wobble_freq": 0.06,
+      "wobble_amp": 7.0,
+      "seed": 67
+    },
+    {
+      "op": "rect",
+      "x": 58,
+      "y": 32,
+      "w": 8,
+      "h": 28,
+      "terrain": "bridge",
+      "elevation": 0,
+      "only_on": [
+        "water"
+      ]
+    },
+    {
+      "op": "rect",
+      "x": 122,
+      "y": 32,
+      "w": 8,
+      "h": 28,
+      "terrain": "bridge",
+      "elevation": 0,
+      "only_on": [
+        "water"
+      ]
+    },
+    {
+      "op": "rect",
+      "x": 58,
+      "y": 130,
+      "w": 8,
+      "h": 32,
+      "terrain": "bridge",
+      "elevation": 0,
+      "only_on": [
+        "water"
+      ]
+    },
+    {
+      "op": "rect",
+      "x": 122,
+      "y": 126,
+      "w": 8,
+      "h": 34,
+      "terrain": "bridge",
+      "elevation": 0,
+      "only_on": [
+        "water"
+      ]
+    },
+    {
+      "op": "rect",
+      "x": 80,
+      "y": 80,
+      "w": 32,
+      "h": 32,
+      "terrain": "cliff",
+      "elevation": 2
+    },
+    {
+      "op": "rect",
+      "x": 84,
+      "y": 84,
+      "w": 24,
+      "h": 24,
+      "terrain": "grass",
+      "elevation": 2
+    },
+    {
+      "op": "rect",
+      "x": 93,
+      "y": 108,
+      "w": 6,
+      "h": 4,
+      "terrain": "ramp",
+      "elevation": 1
+    },
+    {
+      "op": "rect",
+      "x": 93,
+      "y": 80,
+      "w": 6,
+      "h": 4,
+      "terrain": "ramp",
+      "elevation": 1
+    },
+    {
+      "op": "rect",
+      "x": 80,
+      "y": 93,
+      "w": 4,
+      "h": 6,
+      "terrain": "ramp",
+      "elevation": 1
+    },
+    {
+      "op": "rect",
+      "x": 108,
+      "y": 93,
+      "w": 4,
+      "h": 6,
+      "terrain": "ramp",
+      "elevation": 1
+    },
+    {
+      "op": "ellipse",
+      "cx": 26,
+      "cy": 24,
+      "rx": 14,
+      "ry": 10,
+      "terrain": "cliff",
+      "elevation": 2
+    },
+    {
+      "op": "ellipse",
+      "cx": 166,
+      "cy": 168,
+      "rx": 14,
+      "ry": 10,
+      "terrain": "cliff",
+      "elevation": 2
+    },
+    {
+      "op": "line",
+      "points": [
+        [
+          22,
+          156
+        ],
+        [
+          62,
+          156
+        ],
+        [
+          62,
+          96
+        ],
+        [
+          62,
+          42
+        ],
+        [
+          162,
+          42
+        ],
+        [
+          162,
+          24
+        ]
+      ],
+      "width": 2,
+      "terrain": "road",
+      "keep_bridge": true
+    },
+    {
+      "op": "line",
+      "points": [
+        [
+          62,
+          156
+        ],
+        [
+          126,
+          156
+        ],
+        [
+          126,
+          96
+        ],
+        [
+          126,
+          42
+        ]
+      ],
+      "width": 2,
+      "terrain": "road",
+      "keep_bridge": true
+    },
+    {
+      "op": "line",
+      "points": [
+        [
+          62,
+          96
+        ],
+        [
+          126,
+          96
+        ]
+      ],
+      "width": 2,
+      "terrain": "road",
+      "keep_bridge": true
+    },
+    {
+      "op": "ore_field",
+      "cx": 22,
+      "cy": 134,
+      "radius": 6,
+      "richness": 1150
+    },
+    {
+      "op": "ore_field",
+      "cx": 42,
+      "cy": 172,
+      "radius": 5,
+      "richness": 1050
+    },
+    {
+      "op": "ore_field",
+      "cx": 166,
+      "cy": 46,
+      "radius": 6,
+      "richness": 1150
+    },
+    {
+      "op": "ore_field",
+      "cx": 142,
+      "cy": 16,
+      "radius": 5,
+      "richness": 1050
+    },
+    {
+      "op": "ore_field",
+      "cx": 54,
+      "cy": 96,
+      "radius": 5,
+      "richness": 1200
+    },
+    {
+      "op": "ore_field",
+      "cx": 138,
+      "cy": 96,
+      "radius": 5,
+      "richness": 1200
+    },
+    {
+      "op": "ore_field",
+      "cx": 96,
+      "cy": 96,
+      "radius": 6,
+      "richness": 1450,
+      "ore_type": "gems"
+    },
+    {
+      "op": "ore_field",
+      "cx": 96,
+      "cy": 64,
+      "radius": 4,
+      "richness": 1100
+    },
+    {
+      "op": "ore_field",
+      "cx": 96,
+      "cy": 128,
+      "radius": 4,
+      "richness": 1100
+    }
+  ]
+}

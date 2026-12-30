@@ -1,0 +1,263 @@
+name: Godot 4.8 Validate, Test & Android Debug APK
+
+on:
+  push:
+    branches: ["main", "develop"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+env:
+  GODOT_VERSION: "4.8-stable"
+  PROJECT_DIR: "RED_ALERT_REBORN"
+  EXPORT_PRESET: "Android"
+  APK_OUTPUT: "build/android/red-alert-reborn-debug.apk"
+
+jobs:
+  static-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify Godot 4.8 project.godot exists
+        run: |
+          if [ ! -f "${PROJECT_DIR}/project.godot" ]; then
+            echo "ERROR: ${PROJECT_DIR}/project.godot not found."
+            exit 1
+          fi
+
+      - name: Set up Python for GDScript static linting
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run gdlint static validation
+        run: |
+          pip install --quiet "gdtoolkit==4.*"
+          gdlint "${PROJECT_DIR}/scripts" "${PROJECT_DIR}/tests"
+
+      - name: Validate asset manifest, licenses, SHA-256 & PNG headers
+        run: python3 "${PROJECT_DIR}/tools/validate_assets.py"
+
+  validate-test-build-android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify Godot 4.8 project.godot exists
+        run: |
+          if [ ! -f "${PROJECT_DIR}/project.godot" ]; then
+            echo "ERROR: ${PROJECT_DIR}/project.godot not found."
+            exit 1
+          fi
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Install required Android SDK packages
+        run: |
+          SDK_DIR="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          sdkmanager --sdk_root="${SDK_DIR}" \
+            "platform-tools" \
+            "platforms;android-36" \
+            "build-tools;36.1.0" \
+            "cmdline-tools;latest"
+
+      - name: Verify required Android SDK components
+        run: |
+          echo "ANDROID_HOME=${ANDROID_HOME:-unset}"
+          echo "ANDROID_SDK_ROOT=${ANDROID_SDK_ROOT:-unset}"
+          SDK_DIR="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          echo "ANDROID_SDK_ROOT=${SDK_DIR}" >> "$GITHUB_ENV"
+          echo "ANDROID_HOME=${SDK_DIR}" >> "$GITHUB_ENV"
+          test -d "${SDK_DIR}/platform-tools"
+          test -f "${SDK_DIR}/platform-tools/adb"
+          test -d "${SDK_DIR}/platforms/android-36"
+          test -d "${SDK_DIR}/build-tools/36.1.0"
+          test -f "${SDK_DIR}/build-tools/36.1.0/apksigner"
+          test -d "${SDK_DIR}/cmdline-tools/latest"
+
+      - name: Cache Godot 4.8 binary and export templates
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.local/share/godot
+            ~/.cache/godot
+          key: godot-${{ env.GODOT_VERSION }}-${{ runner.os }}
+
+      - name: Install official Godot 4.8 Stable & export templates
+        run: |
+          if [ ! -f "$HOME/.local/bin/godot" ]; then
+            mkdir -p "$HOME/.local/bin"
+            curl -fsSL -o godot.zip \
+              "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+            unzip -q godot.zip
+            mv "Godot_v${GODOT_VERSION}_linux.x86_64" "$HOME/.local/bin/godot"
+            chmod +x "$HOME/.local/bin/godot"
+            rm -f godot.zip
+          fi
+
+          TEMPLATE_DIR="$HOME/.local/share/godot/export_templates/4.8.stable"
+          if [ ! -d "$TEMPLATE_DIR" ]; then
+            mkdir -p "$TEMPLATE_DIR"
+            curl -fsSL -o templates.tpz \
+              "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz"
+            unzip -q templates.tpz
+            mv templates/* "$TEMPLATE_DIR/"
+            rm -rf templates templates.tpz
+          fi
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Configure debug keystore and Godot Android editor settings
+        run: |
+          mkdir -p "$(dirname "$APK_OUTPUT")"
+          if [ ! -f "$HOME/.android/debug.keystore" ]; then
+            mkdir -p "$HOME/.android"
+            keytool -keyalg RSA -genkeypair -alias androiddebugkey \
+              -keypass android -keystore "$HOME/.android/debug.keystore" \
+              -storepass android -dname "CN=Android Debug,O=Android,C=US" \
+              -validity 9999 -keysize 2048
+          fi
+
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.8.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "${ANDROID_SDK_ROOT}"
+          export/android/java_sdk_path = "${JAVA_HOME}"
+          export/android/debug_keystore = "$HOME/.android/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          EOF
+
+      - name: Validate Godot 4.8 headless project import
+        run: godot --headless --editor --quit --path "${PROJECT_DIR}"
+
+      - name: Run Stage 1 automated GDScript tests & tick benchmarks
+        run: godot --headless --path "${PROJECT_DIR}" -s res://tests/run_stage1_tests.gd
+
+      - name: Run Stage 2 automated GDScript tests (world, maps & atlases)
+        run: godot --headless --path "${PROJECT_DIR}" -s res://tests/run_stage2_tests.gd
+
+      - name: Run Stage 3 automated GDScript tests (units, orders & combat)
+        run: godot --headless --path "${PROJECT_DIR}" -s res://tests/run_stage3_tests.gd
+
+      - name: Run Stage 4 automated GDScript tests (economy & production)
+        run: godot --headless --path "${PROJECT_DIR}" -s res://tests/run_stage4_tests.gd
+
+      - name: Run Stage 5 automated GDScript tests (defenses, fog & AI)
+        run: godot --headless --path "${PROJECT_DIR}" -s res://tests/run_stage5_tests.gd
+
+      - name: Run Stage 6 automated GDScript tests (4-tab sidebar, radar & defenses)
+        run: godot --headless --path "${PROJECT_DIR}" -s res://tests/run_stage6_tests.gd
+
+      - name: Run Stage 7 automated GDScript tests (prone, crush, LOS & VFX)
+        run: godot --headless --path "${PROJECT_DIR}" -s res://tests/run_stage7_tests.gd
+
+      - name: Run Stage 8 automated GDScript tests (strategic AI & signing prep)
+        run: godot --headless --path "${PROJECT_DIR}" -s res://tests/run_stage8_tests.gd
+
+      - name: Run Stage 9 automated GDScript tests (R8 fog shader & radar minimap)
+        run: godot --headless --path "${PROJECT_DIR}" -s res://tests/run_stage9_tests.gd
+
+      - name: Run Stage 11 automated GDScript tests (CommandBus, AudioManager, SaveManager & roster parity)
+        run: godot --headless --path "${PROJECT_DIR}" -s res://tests/run_stage11_tests.gd
+
+      - name: Run Stage 12 automated GDScript tests (WorldMap v2, gems, water depth & bridges)
+        run: godot --headless --path "${PROJECT_DIR}" -s res://tests/run_stage12_tests.gd
+
+      - name: Run Stage 13 automated GDScript tests (chunked terrain cache, water shader & LOD)
+        run: godot --headless --path "${PROJECT_DIR}" -s res://tests/run_stage13_tests.gd
+
+      - name: Run Stage 15 automated GDScript tests (dirty-rect fog, HPA* & flow-field)
+        run: godot --headless --path "${PROJECT_DIR}" -s res://tests/run_stage15_tests.gd
+
+      - name: Run Stage 16 automated GDScript tests (split hull/turret & atlas packing)
+        run: godot --headless --path "${PROJECT_DIR}" -s res://tests/run_stage16_tests.gd
+
+      - name: Run Stage 17 automated GDScript tests (5 biomes, props & weather overlay)
+        run: godot --headless --path "${PROJECT_DIR}" -s res://tests/run_stage17_tests.gd
+
+      - name: Run Stage 18 automated GDScript tests (bus layout, 27 OGGs, EVA voices & cooldowns)
+        run: godot --headless --path "${PROJECT_DIR}" -s res://tests/run_stage18_tests.gd
+
+      - name: Run Stage 19 automated GDScript tests (ground rosters, Iron Pact, 51 cameos, ballistics & chains)
+        run: godot --headless --path "${PROJECT_DIR}" -s res://tests/run_stage19_tests.gd
+
+      - name: Run Stage 20 automated GDScript tests (MCV, walls/gates, garrison, repair depot & techs)
+        run: godot --headless --path "${PROJECT_DIR}" -s res://tests/run_stage20_tests.gd
+
+      - name: Run Stage 21 automated GDScript tests (destructible bridges, naval fleet, stealth subs & Shipyard)
+        run: godot --headless --path "${PROJECT_DIR}" -s res://tests/run_stage21_tests.gd
+
+      - name: Run Stage 22 automated GDScript tests (Airbases, aircraft, helicopters, pure AA & AirLayer)
+        run: godot --headless --path "${PROJECT_DIR}" -s res://tests/run_stage22_tests.gd
+
+      - name: Run Stage 23 automated GDScript tests (Gems, Silos, Ore Purifier, Industrial Plant, Harvester AI & Perks)
+        run: godot --headless --path "${PROJECT_DIR}" -s res://tests/run_stage23_tests.gd
+
+      - name: Run P0 stabilization regression tests
+        run: godot --headless --path "${PROJECT_DIR}" -s res://tests/run_p0_regression_tests.gd
+
+      - name: Run P1 parity & map regression tests
+        run: godot --headless --path "${PROJECT_DIR}" -s res://tests/run_p1_regression_tests.gd
+
+      - name: Run P2 save/load, AI & mobile HUD regression tests
+        run: godot --headless --path "${PROJECT_DIR}" -s res://tests/run_p2_regression_tests.gd
+
+      - name: Run menu, map-lock & closed camera bounds regression tests
+        run: godot --headless --path "${PROJECT_DIR}" -s res://tests/run_menu_camera_tests.gd
+
+      - name: Run 2-4 player Free-For-All, ocean skirt & 224x224 map regression tests
+        run: godot --headless --path "${PROJECT_DIR}" -s res://tests/run_ffa_map_tests.gd
+
+      - name: Run Force-Fire bridge demolition & full-span Engineer repair tests
+        run: godot --headless --path "${PROJECT_DIR}" -s res://tests/run_bridge_controls_tests.gd
+
+      - name: Smoke-test main.tscn boot & all UI/renderer scripts headlessly
+        run: |
+          if ! grep -q 'assets/sprites/\*\.json' "${PROJECT_DIR}/export_presets.cfg"; then
+            echo "ERROR: export_presets.cfg missing atlases_meta.json in include_filter."
+            exit 1
+          fi
+          LOG_FILE="$(mktemp)"
+          godot --headless --path "${PROJECT_DIR}" --quit-after 5 2>&1 | tee "$LOG_FILE"
+          if grep -E "SCRIPT ERROR:|Parse Error:|failed to load|Missing DataRegistry" "$LOG_FILE"; then
+            echo "ERROR: main.tscn headless boot reported script or asset load errors."
+            exit 1
+          fi
+
+      - name: Export Android debug APK (ARM64, API 28+ min / SDK 36)
+        run: |
+          godot --headless --verbose --path "${PROJECT_DIR}" \
+            --export-debug "${EXPORT_PRESET}" "${GITHUB_WORKSPACE}/${APK_OUTPUT}"
+          test -s "${GITHUB_WORKSPACE}/${APK_OUTPUT}"
+
+      - name: Verify debug APK signature, archive integrity & ARM64 binary
+        run: |
+          APK_PATH="${GITHUB_WORKSPACE}/${APK_OUTPUT}"
+          ls -lh "${APK_PATH}"
+          unzip -t -q "${APK_PATH}"
+          unzip -l "${APK_PATH}" | grep -q "lib/arm64-v8a/libgodot_android.so"
+          "${ANDROID_SDK_ROOT}/build-tools/36.1.0/apksigner" verify --verbose "${APK_PATH}"
+
+      - name: Upload debug APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: red-alert-reborn-debug-apk
+          path: ${{ env.APK_OUTPUT }}
+          if-no-files-found: error
+          retention-days: 14
