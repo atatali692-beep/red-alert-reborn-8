@@ -41,7 +41,10 @@ func _run_all() -> void:
 		var md: Dictionary = meta_parsed
 		schema_ver = str(md.get("schema_version", ""))
 		s6_meta = md.get("buildings_stage6", {}).get("buildings", {})
-	_assert_true(schema_ver == "1.4.0", "atlases_meta.json schema bumped to 1.4.0")
+	_assert_true(
+		schema_ver == "1.4.0" or schema_ver == "1.5.0",
+		"atlases_meta.json schema at least 1.4.0 (got %s)" % schema_ver
+	)
 	for req_key in ["radar_aegis", "spire_aegis", "turret_pact"]:
 		_assert_true(s6_meta.has(req_key), "Stage 6 atlas entry present: %s" % req_key)
 

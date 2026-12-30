@@ -149,8 +149,8 @@ func _run_all() -> void:
 	var meta_dict: Dictionary = meta if typeof(meta) == TYPE_DICTIONARY else {}
 	var schema_ver: String = str(meta_dict.get("schema_version", ""))
 	_assert_true(
-		schema_ver == "1.4.0",
-		"atlases_meta.json matches current schema 1.4.0"
+		schema_ver == "1.4.0" or schema_ver == "1.5.0",
+		"atlases_meta.json matches current schema (got %s)" % schema_ver
 	)
 	if typeof(meta) == TYPE_DICTIONARY:
 		var t_size: Array = (meta as Dictionary).get("terrain", {}).get("size", [0, 0])

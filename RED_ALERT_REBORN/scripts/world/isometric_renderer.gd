@@ -993,15 +993,46 @@ func _draw_building(b: Dictionary) -> void:
 	var p5_map: Dictionary = _meta.get("buildings_phase5", {}).get("buildings", {})
 	var p7_map: Dictionary = _meta.get("buildings_phase7", {}).get("buildings", {})
 	var p8_map: Dictionary = _meta.get("buildings_phase8", {}).get("buildings", {})
-	var use_p8: bool = _tex_buildings_p8 != null and not b_map.has(style) and not s6_map.has(style) and not p4_map.has(style) and not p5_map.has(style) and not p7_map.has(style) and p8_map.has(style)
-	var use_p7: bool = not use_p8 and _tex_buildings_p7 != null and not b_map.has(style) and not s6_map.has(style) and not p4_map.has(style) and not p5_map.has(style) and p7_map.has(style)
-	var use_p5: bool = not use_p8 and not use_p7 and _tex_buildings_p5 != null and not b_map.has(style) and not s6_map.has(style) and not p4_map.has(style) and p5_map.has(style)
-	var use_p4: bool = not use_p8 and not use_p7 and not use_p5 and _tex_buildings_p4 != null and not b_map.has(style) and not s6_map.has(style) and p4_map.has(style)
-	var use_s6: bool = not use_p8 and not use_p7 and not use_p5 and not use_p4 and not b_map.has(style) and s6_map.has(style)
-	var b_tex: Texture2D = _tex_buildings_p8 if use_p8 else (_tex_buildings_p7 if use_p7 else (_tex_buildings_p5 if use_p5 else (_tex_buildings_p4 if use_p4 else (_tex_buildings_s6 if use_s6 else _tex_buildings))))
-	var b_entry: Dictionary = p8_map.get(style, {}) if use_p8 else (p7_map.get(style, {}) if use_p7 else (p5_map.get(style, {}) if use_p5 else (p4_map.get(style, {}) if use_p4 else (s6_map.get(style, {}) if use_s6 else b_map.get(
-		style, b_map.get("hq_aegis", {})
-	)))))
+	var use_p8: bool = (
+		_tex_buildings_p8 != null and not b_map.has(style) and not s6_map.has(style)
+		and not p4_map.has(style) and not p5_map.has(style)
+		and not p7_map.has(style) and p8_map.has(style)
+	)
+	var use_p7: bool = (
+		not use_p8 and _tex_buildings_p7 != null and not b_map.has(style)
+		and not s6_map.has(style) and not p4_map.has(style)
+		and not p5_map.has(style) and p7_map.has(style)
+	)
+	var use_p5: bool = (
+		not use_p8 and not use_p7 and _tex_buildings_p5 != null
+		and not b_map.has(style) and not s6_map.has(style)
+		and not p4_map.has(style) and p5_map.has(style)
+	)
+	var use_p4: bool = (
+		not use_p8 and not use_p7 and not use_p5 and _tex_buildings_p4 != null
+		and not b_map.has(style) and not s6_map.has(style) and p4_map.has(style)
+	)
+	var use_s6: bool = (
+		not use_p8 and not use_p7 and not use_p5 and not use_p4
+		and not b_map.has(style) and s6_map.has(style)
+	)
+	var b_tex: Texture2D = _tex_buildings
+	var b_entry: Dictionary = b_map.get(style, b_map.get("hq_aegis", {}))
+	if use_p8:
+		b_tex = _tex_buildings_p8
+		b_entry = p8_map.get(style, {})
+	elif use_p7:
+		b_tex = _tex_buildings_p7
+		b_entry = p7_map.get(style, {})
+	elif use_p5:
+		b_tex = _tex_buildings_p5
+		b_entry = p5_map.get(style, {})
+	elif use_p4:
+		b_tex = _tex_buildings_p4
+		b_entry = p4_map.get(style, {})
+	elif use_s6:
+		b_tex = _tex_buildings_s6
+		b_entry = s6_map.get(style, {})
 	var src_r: Rect2 = _rect_from_arr(b_entry.get("rect", [0, 0, 448, 416]))
 	var anchor_arr: Array = b_entry.get("anchor", [0.5, 0.74])
 	var ax: float = float(anchor_arr[0])
