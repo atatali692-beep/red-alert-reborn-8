@@ -931,6 +931,3 @@ func get_refinery_dock_pos(bid: int, slot_index: int, world: WorldManager = null
 	)
 	var safe: Vector2i = world.find_nearest_walkable(w_cell, 5)
 	return Vector2(float(safe.x), float(safe.y))
-
-
-

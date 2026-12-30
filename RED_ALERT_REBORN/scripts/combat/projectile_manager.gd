@@ -222,7 +222,14 @@ func _detonate(
 		)
 		if t_layers.has("ground"):
 			for b in buildings.get_all_buildings():
-				if not b["alive"] or not _are_hostile(attacker_faction, str(b["faction"])):
+				if not b["alive"]:
+					continue
+				var b_fac: String = str(b["faction"])
+				var b_hostile: bool = _are_hostile(attacker_faction, b_fac)
+				if not b_hostile and b_fac == "neutral":
+					var b_gfac: String = str(b.get("garrison_faction", ""))
+					b_hostile = _are_hostile(attacker_faction, b_gfac)
+				if not b_hostile:
 					continue
 				var fp: Vector2i = b.get("footprint", Vector2i(2, 2))
 				var b_rad: float = float(maxi(fp.x, fp.y)) * 0.55 + 0.35
