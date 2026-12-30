@@ -341,6 +341,7 @@ func _test_p0_5_touch_controls(
 		bm.clear_selection()
 		bm.get_building(sell_b_id)["selected"] = true
 		var refund: int = sel.command_sell_building()
+		bus.flush(9)
 		_check(refund > 0 and not bool(bm.get_building(sell_b_id)["alive"]), "P0.5 command_sell_building refunds and removes structure")
 
 
