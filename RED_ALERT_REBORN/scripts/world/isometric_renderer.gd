@@ -62,6 +62,7 @@ var _tex_buildings_s6: Texture2D
 var _tex_buildings_p4: Texture2D
 var _tex_buildings_p5: Texture2D
 var _tex_buildings_p7: Texture2D
+var _tex_buildings_p8: Texture2D
 var _tex_explosion: Texture2D
 var _tex_vanguard: Texture2D
 var _tex_ironclad: Texture2D
@@ -269,6 +270,8 @@ func _load_sprite_atlases() -> void:
 		_tex_buildings_p5 = load(ATLAS_DIR + "buildings_phase5_atlas.png") as Texture2D
 	if ResourceLoader.exists(ATLAS_DIR + "buildings_phase7_atlas.png"):
 		_tex_buildings_p7 = load(ATLAS_DIR + "buildings_phase7_atlas.png") as Texture2D
+	if ResourceLoader.exists(ATLAS_DIR + "buildings_phase8_atlas.png"):
+		_tex_buildings_p8 = load(ATLAS_DIR + "buildings_phase8_atlas.png") as Texture2D
 	_tex_explosion = load(ATLAS_DIR + "explosion_atlas.png") as Texture2D
 	_tex_vanguard = load(ATLAS_DIR + "vanguard_tank_atlas.png") as Texture2D
 	_tex_ironclad = load(ATLAS_DIR + "ironclad_tank_atlas.png") as Texture2D
@@ -326,9 +329,9 @@ func _draw() -> void:
 			_draw_death_decals(cull_rect)
 		_draw_environmental_props(cull_rect)
 	_draw_order_rings()
+	_draw_sorted_entities(cull_rect)
 	_draw_tactical_orders()
 	_draw_building_rally_lines()
-	_draw_sorted_entities(cull_rect)
 	_draw_air_layer(cull_rect)
 	if _current_lod != LodBand.OVERVIEW:
 		_draw_projectiles()
@@ -963,33 +966,36 @@ func _draw_building(b: Dictionary) -> void:
 			Rect2(p.x - ring_w * 0.5, p.y - ring_h * 0.5, ring_w, ring_h),
 			Rect2(384.0, 192.0, 128.0, 64.0)
 		)
+		var sel_pts := PackedVector2Array([
+			p + Vector2(0.0, -ring_h * 0.5), p + Vector2(ring_w * 0.5, 0.0),
+			p + Vector2(0.0, ring_h * 0.5), p + Vector2(-ring_w * 0.5, 0.0),
+			p + Vector2(0.0, -ring_h * 0.5),
+		])
+		draw_polyline(sel_pts, Color(0.28, 0.94, 1.0, 0.92), 2.4, false)
 
 	var b_map: Dictionary = _meta.get("buildings", {}).get("buildings", {})
 	var s6_map: Dictionary = _meta.get("buildings_stage6", {}).get("buildings", {})
 	var p4_map: Dictionary = _meta.get("buildings_phase4", {}).get("buildings", {})
 	var p5_map: Dictionary = _meta.get("buildings_phase5", {}).get("buildings", {})
 	var p7_map: Dictionary = _meta.get("buildings_phase7", {}).get("buildings", {})
-	var use_p7: bool = _tex_buildings_p7 != null and not b_map.has(style) and not s6_map.has(style) and not p4_map.has(style) and not p5_map.has(style) and p7_map.has(style)
-	var use_p5: bool = not use_p7 and _tex_buildings_p5 != null and not b_map.has(style) and not s6_map.has(style) and not p4_map.has(style) and p5_map.has(style)
-	var use_p4: bool = not use_p7 and not use_p5 and _tex_buildings_p4 != null and not b_map.has(style) and not s6_map.has(style) and p4_map.has(style)
-	var use_s6: bool = not use_p7 and not use_p5 and not use_p4 and not b_map.has(style) and s6_map.has(style)
-	var b_tex: Texture2D = _tex_buildings_p7 if use_p7 else (_tex_buildings_p5 if use_p5 else (_tex_buildings_p4 if use_p4 else (_tex_buildings_s6 if use_s6 else _tex_buildings)))
-	var b_entry: Dictionary = p7_map.get(style, {}) if use_p7 else (p5_map.get(style, {}) if use_p5 else (p4_map.get(style, {}) if use_p4 else (s6_map.get(style, {}) if use_s6 else b_map.get(
+	var p8_map: Dictionary = _meta.get("buildings_phase8", {}).get("buildings", {})
+	var use_p8: bool = _tex_buildings_p8 != null and not b_map.has(style) and not s6_map.has(style) and not p4_map.has(style) and not p5_map.has(style) and not p7_map.has(style) and p8_map.has(style)
+	var use_p7: bool = not use_p8 and _tex_buildings_p7 != null and not b_map.has(style) and not s6_map.has(style) and not p4_map.has(style) and not p5_map.has(style) and p7_map.has(style)
+	var use_p5: bool = not use_p8 and not use_p7 and _tex_buildings_p5 != null and not b_map.has(style) and not s6_map.has(style) and not p4_map.has(style) and p5_map.has(style)
+	var use_p4: bool = not use_p8 and not use_p7 and not use_p5 and _tex_buildings_p4 != null and not b_map.has(style) and not s6_map.has(style) and p4_map.has(style)
+	var use_s6: bool = not use_p8 and not use_p7 and not use_p5 and not use_p4 and not b_map.has(style) and s6_map.has(style)
+	var b_tex: Texture2D = _tex_buildings_p8 if use_p8 else (_tex_buildings_p7 if use_p7 else (_tex_buildings_p5 if use_p5 else (_tex_buildings_p4 if use_p4 else (_tex_buildings_s6 if use_s6 else _tex_buildings))))
+	var b_entry: Dictionary = p8_map.get(style, {}) if use_p8 else (p7_map.get(style, {}) if use_p7 else (p5_map.get(style, {}) if use_p5 else (p4_map.get(style, {}) if use_p4 else (s6_map.get(style, {}) if use_s6 else b_map.get(
 		style, b_map.get("hq_aegis", {})
-	))))
+	)))))
 	var src_r: Rect2 = _rect_from_arr(b_entry.get("rect", [0, 0, 448, 416]))
 	var anchor_arr: Array = b_entry.get("anchor", [0.5, 0.74])
 	var ax: float = float(anchor_arr[0])
 	var ay: float = float(anchor_arr[1])
 
 	var scale: float = 0.86
-	if use_p7:
-		if fp.x >= 3:
-			scale = 1.28
-		elif fp.x >= 2:
-			scale = 0.96
-		else:
-			scale = 0.68
+	if use_p8 or use_p7:
+		scale = 1.28 if fp.x >= 3 else (0.96 if fp.x >= 2 else 0.60)
 	elif use_p5:
 		if fp.x >= 2:
 			scale = 0.88
@@ -998,7 +1004,11 @@ func _draw_building(b: Dictionary) -> void:
 		else:
 			scale = 0.54
 	elif use_p4:
-		if fp.x >= 3 and fp.y >= 3:
+		if style == "shipyard_naval":
+			scale = 0.84
+		elif style == "airbase_ops":
+			scale = 0.56
+		elif fp.x >= 3 and fp.y >= 3:
 			scale = 0.76
 		elif fp.x >= 3:
 			scale = 0.68
@@ -1014,10 +1024,15 @@ func _draw_building(b: Dictionary) -> void:
 	var dh: float = src_r.size.y * scale * lerpf(0.22, 1.0, unfold_eased)
 	var dst := Rect2(p.x - dw * ax, p.y - dh * ay, dw, dh)
 
-	# Grounded isometric contact/drop shadow
-	draw_set_transform(p + Vector2(6.0, 5.0), 0.0, Vector2(1.0, 0.5))
-	draw_circle(Vector2.ZERO, float(fp.x) * 44.0, Color(0.03, 0.04, 0.06, 0.30))
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	# Grounded isometric contact/drop shadow (+ RA2 airfield tarmac / shipyard water wake)
+	if style == "airbase_ops":
+		_draw_airbase_runway(b, p)
+	elif style == "shipyard_naval":
+		_draw_shipyard_water_base(b, p)
+	else:
+		draw_set_transform(p + Vector2(6.0, 5.0), 0.0, Vector2(1.0, 0.5))
+		draw_circle(Vector2.ZERO, float(fp.x) * 44.0, Color(0.03, 0.04, 0.06, 0.30))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 	# Damage state degradation tint at 50% / 25% HP
 	var hp_ratio: float = clampf(float(b["hp"]) / maxf(1.0, float(b["max_hp"])), 0.0, 1.0)
@@ -1108,6 +1123,48 @@ func _draw_building(b: Dictionary) -> void:
 	elif bool(b.get("is_gate", false)):
 		var g_col := Color(0.22, 0.88, 0.48, 0.9) if bool(b.get("gate_open", false)) else Color(0.96, 0.52, 0.16, 0.9)
 		draw_rect(Rect2(p.x - 14.0, p.y - dh * 0.42, 28.0, 4.0), g_col)
+
+
+func _draw_airbase_runway(b: Dictionary, p: Vector2) -> void:
+	var bp: Vector2 = b["pos"]
+	var team_col: Color = _get_faction_team_color(str(b["faction"]))
+	var tl: Vector2 = world.grid_to_iso(bp + Vector2(-1.75, -1.15))
+	var tr: Vector2 = world.grid_to_iso(bp + Vector2(1.35, -1.15))
+	var br: Vector2 = world.grid_to_iso(bp + Vector2(1.35, 1.35))
+	var bl: Vector2 = world.grid_to_iso(bp + Vector2(-1.75, 1.35))
+	var apron := PackedVector2Array([tl, tr, br, bl])
+	draw_colored_polygon(apron, Color(0.19, 0.21, 0.24, 0.92))
+	draw_polyline(apron + PackedVector2Array([tl]), Color(0.55, 0.58, 0.62, 0.80), 2.0, false)
+	var rw0: Vector2 = world.grid_to_iso(bp + Vector2(-1.72, 0.08))
+	var rw1: Vector2 = world.grid_to_iso(bp + Vector2(1.32, 0.08))
+	draw_line(rw0, rw1, Color(0.11, 0.12, 0.14, 0.95), 26.0)
+	for i in range(6):
+		var t0: float = float(i) / 6.0 + 0.03
+		var t1: float = t0 + 0.09
+		draw_line(rw0.lerp(rw1, t0), rw0.lerp(rw1, t1), Color(0.94, 0.94, 0.92, 0.82), 2.2)
+	var pad_offsets: Array[Vector2] = [
+		Vector2(-1.15, -0.55), Vector2(0.05, -0.55),
+		Vector2(-0.45, 0.72), Vector2(0.75, 0.72),
+	]
+	for idx in range(pad_offsets.size()):
+		var c: Vector2 = world.grid_to_iso(bp + pad_offsets[idx])
+		draw_set_transform(c, 0.0, Vector2(1.0, 0.5))
+		draw_circle(Vector2.ZERO, 24.0, Color(0.14, 0.15, 0.18, 0.75))
+		draw_arc(Vector2.ZERO, 22.0, 0.0, TAU, 20, Color(0.96, 0.78, 0.18, 0.82), 2.0)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	var beacon_a: float = 0.45 + 0.55 * absf(sin(_time * 4.5 + p.x * 0.02))
+	for corner in [tl, tr, br, bl]:
+		draw_circle(corner, 3.2, Color(team_col.r, team_col.g, team_col.b, beacon_a))
+
+
+func _draw_shipyard_water_base(b: Dictionary, p: Vector2) -> void:
+	var wave: float = 0.5 + 0.5 * sin(_time * 2.6 + float(b["id"]))
+	var team_col: Color = _get_faction_team_color(str(b["faction"]))
+	draw_set_transform(p + Vector2(0.0, 6.0), 0.0, Vector2(1.0, 0.5))
+	draw_circle(Vector2.ZERO, 134.0, Color(0.04, 0.18, 0.28, 0.36))
+	draw_arc(Vector2.ZERO, 124.0 + wave * 10.0, 0.0, TAU, 36, Color(0.62, 0.90, 1.0, 0.42), 2.4)
+	draw_arc(Vector2.ZERO, 108.0 + (1.0 - wave) * 6.0, 0.0, TAU, 32, Color(team_col.r, team_col.g, team_col.b, 0.34), 1.8)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _draw_unit(u: Dictionary) -> void:
@@ -1733,13 +1790,28 @@ func _draw_building_rally_lines() -> void:
 	if buildings == null:
 		return
 	var sel_b: Dictionary = buildings.get_selected_building()
-	if sel_b.is_empty() or str(sel_b["produces"]).is_empty():
+	if sel_b.is_empty() or str(sel_b["produces"]).is_empty() or str(sel_b["faction"]) != Services.player_faction(self):
 		return
 	var b_iso: Vector2 = world.grid_to_iso(sel_b["pos"])
 	var r_iso: Vector2 = world.grid_to_iso(sel_b["rally_point"])
-	var col := Color(0.32, 0.90, 0.98, 0.78)
-	draw_line(b_iso, r_iso, col, 2.0)
-	draw_circle(r_iso, 4.5, col)
+	var col := Color(0.24, 0.95, 1.0, 0.92)
+	var dist_px: float = b_iso.distance_to(r_iso)
+	var steps: int = maxi(1, int(dist_px / 18.0))
+	for i in range(0, steps, 2):
+		var p0: Vector2 = b_iso.lerp(r_iso, float(i) / float(steps))
+		var p1: Vector2 = b_iso.lerp(r_iso, minf(1.0, float(i + 1) / float(steps)))
+		draw_line(p0, p1, col, 2.4)
+	var pulse: float = 8.0 + 3.0 * sin(_time * 5.0)
+	draw_set_transform(r_iso, 0.0, Vector2(1.0, 0.5))
+	draw_arc(Vector2.ZERO, pulse, 0.0, TAU, 16, col, 2.2)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	draw_line(r_iso, r_iso + Vector2(0.0, -26.0), Color(0.95, 0.98, 1.0, 0.96), 2.5)
+	var flag := PackedVector2Array([
+		r_iso + Vector2(0.0, -26.0),
+		r_iso + Vector2(16.0, -20.0 + sin(_time * 6.0) * 1.5),
+		r_iso + Vector2(0.0, -14.0),
+	])
+	draw_colored_polygon(flag, Color(0.18, 0.88, 0.98, 0.96))
 
 
 func _draw_placement_ghost() -> void:
@@ -1770,6 +1842,10 @@ func _draw_placement_ghost_on(target: CanvasItem) -> void:
 			target.draw_arc(Vector2.ZERO, rad_px, 0.0, TAU, 36, Color(0.35, 0.85, 1.0, 0.28), 2.0)
 			target.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
+	var p_reg: Node = Services.data_registry(self)
+	var p_def: Dictionary = p_reg.call("get_building", selection.placement_type_id) if p_reg != null else {}
+	var is_water_b: bool = str(p_def.get("placement_domain", "land")) == "water"
+	var min_w_depth: int = int(p_def.get("min_water_depth", 2))
 	for dy in range(fp.y):
 		for dx in range(fp.x):
 			var tx: int = orig.x + dx
@@ -1777,7 +1853,12 @@ func _draw_placement_ghost_on(target: CanvasItem) -> void:
 			var z: float = float(world.get_elevation(tx, ty))
 			var center: Vector2 = world.grid_to_iso(Vector2(float(tx), float(ty)), z)
 			var dst := Rect2(center.x - hw, center.y - hh, hw * 2.0, hh * 2.0)
-			var tile_ok: bool = all_ok and world.is_cell_buildable(tx, ty)
+			var cell_ok: bool = (
+				world.is_water_placement_valid(Vector2i(tx, ty), Vector2i.ONE, min_w_depth)
+				if is_water_b
+				else world.is_cell_buildable(tx, ty)
+			)
+			var tile_ok: bool = all_ok and cell_ok
 			target.draw_texture_rect_region(_tex_terrain, dst, r_ok if tile_ok else r_bad)
 
 

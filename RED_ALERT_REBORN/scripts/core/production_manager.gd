@@ -108,17 +108,21 @@ func get_missing_prereq_label(
 	var def: Dictionary = _get_item_def(tab, item_id)
 	if def.is_empty():
 		return ""
+	var missing: Array[String] = []
 	var prereq: String = str(def.get("prerequisite", ""))
 	if not prereq.is_empty() and buildings != null and not buildings.has_building_type(prereq, faction_id):
+		var prereq_lbl: String = prereq
 		var reg: Node = _data_registry if _data_registry != null else Services.data_registry(self)
 		if reg != null:
 			var pdef: Dictionary = reg.call("get_building", prereq)
 			if not pdef.is_empty():
-				return str(pdef.get("short_name", pdef.get("name", prereq)))
-		return prereq
+				prereq_lbl = str(pdef.get("short_name", pdef.get("name", prereq)))
+		missing.append(prereq_lbl)
 	if _is_unit_tab(tab) and not _has_producer_for_tab(tab, faction_id, buildings):
-		return _producer_label_for_tab(tab, faction_id)
-	return ""
+		var prod_lbl: String = _producer_label_for_tab(tab, faction_id)
+		if not missing.has(prod_lbl):
+			missing.append(prod_lbl)
+	return " + ".join(missing)
 
 
 func get_effective_item_cost(

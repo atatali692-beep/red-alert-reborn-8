@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.4.0",
+  "schema_version": "1.5.0",
   "projection": "2:1 dimetric",
   "tile_width": 128,
   "tile_height": 64,
@@ -612,7 +612,7 @@
         ],
         "anchor": [
           0.5,
-          0.70
+          0.7
         ]
       },
       "airbase_ops": {
@@ -624,7 +624,7 @@
         ],
         "anchor": [
           0.5,
-          0.70
+          0.7
         ]
       },
       "tech_lab": {
@@ -648,7 +648,7 @@
         ],
         "anchor": [
           0.5,
-          0.70
+          0.7
         ]
       }
     }
@@ -860,7 +860,88 @@
         ],
         "anchor": [
           0.5,
-          0.80
+          0.8
+        ]
+      }
+    }
+  },
+  "buildings_phase8": {
+    "file": "res://assets/sprites/buildings_phase8_atlas.png",
+    "size": [
+      768,
+      512
+    ],
+    "buildings": {
+      "iron_industrial_plant": {
+        "rect": [
+          0,
+          0,
+          256,
+          256
+        ],
+        "anchor": [
+          0.5,
+          0.74
+        ]
+      },
+      "aegis_ore_purifier": {
+        "rect": [
+          256,
+          0,
+          256,
+          256
+        ],
+        "anchor": [
+          0.5,
+          0.74
+        ]
+      },
+      "aegis_coastal_battery": {
+        "rect": [
+          512,
+          0,
+          256,
+          256
+        ],
+        "anchor": [
+          0.5,
+          0.76
+        ]
+      },
+      "iron_cannon_turret": {
+        "rect": [
+          0,
+          256,
+          256,
+          256
+        ],
+        "anchor": [
+          0.5,
+          0.74
+        ]
+      },
+      "iron_sea_mine_turret": {
+        "rect": [
+          256,
+          256,
+          256,
+          256
+        ],
+        "anchor": [
+          0.5,
+          0.74
+        ]
+      },
+      "iron_radar_station": {
+        "rect": [
+          512,
+          256,
+          256,
+          256
+        ],
+        "anchor": [
+          0.5,
+          0.78
         ]
       }
     }

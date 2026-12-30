@@ -67,6 +67,9 @@ func configure_from_meta(meta: Dictionary) -> void:
 	var bld7_info: Dictionary = meta.get("buildings_phase7", {})
 	if not bld7_info.is_empty():
 		register_atlas("buildings_phase7_atlas", "shared", bld7_info.get("size", [768, 512]), true)
+	var bld8_info: Dictionary = meta.get("buildings_phase8", {})
+	if not bld8_info.is_empty():
+		register_atlas("buildings_phase8_atlas", "shared", bld8_info.get("size", [768, 512]), true)
 
 
 func register_atlas(

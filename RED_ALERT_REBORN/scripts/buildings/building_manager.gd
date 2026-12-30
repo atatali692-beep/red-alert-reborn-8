@@ -820,10 +820,10 @@ func get_airbase_pad_world_pos(bid: int, slot_index: int) -> Vector2:
 	if b.is_empty():
 		return Vector2.ZERO
 	var offsets: Array[Vector2] = [
-		Vector2(-0.55, -0.35),
-		Vector2(0.55, -0.35),
-		Vector2(-0.55, 0.35),
-		Vector2(0.55, 0.35),
+		Vector2(-1.15, -0.55),
+		Vector2(0.05, -0.55),
+		Vector2(-0.45, 0.72),
+		Vector2(0.75, 0.72),
 	]
 	var safe_idx: int = maxi(0, slot_index) % offsets.size()
 	return Vector2(b["pos"]) + offsets[safe_idx]

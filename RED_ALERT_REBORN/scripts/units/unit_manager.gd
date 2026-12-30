@@ -322,13 +322,19 @@ func issue_move_order(
 			dest_cell = world.find_nearest_walkable(raw_cell)
 	var safe_dest := Vector2(float(dest_cell.x), float(dest_cell.y))
 
-	if queue_order and str(u["state"]) != "idle":
+	var has_active_order: bool = (
+		not (u["path"] as PackedVector2Array).is_empty()
+		or str(u["state"]) == "attack"
+		or str(u["state"]) == "force_fire"
+	)
+	if queue_order and has_active_order:
 		var q: Array = u["queued_orders"]
 		if q.size() < MAX_QUEUED_ORDERS:
 			q.append({"kind": "attack_move" if is_attack_move else "move", "dest": safe_dest})
 		return
 
 	(u["queued_orders"] as Array).clear()
+	u["stance"] = "guard"
 	_assign_path_order(u, safe_dest, world, is_attack_move)
 
 

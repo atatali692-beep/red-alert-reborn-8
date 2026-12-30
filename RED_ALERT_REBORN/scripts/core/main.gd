@@ -208,6 +208,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	if ke.keycode == KEY_ESCAPE:
 		if selection.placement_active:
 			selection.cancel_placement()
+		elif selection.rally_point_armed or selection.attack_move_armed or selection.force_fire_armed:
+			selection.rally_point_armed = false
+			selection.attack_move_armed = false
+			selection.force_fire_armed = false
+		elif not units.get_selected_ids().is_empty() or not buildings.get_selected_building().is_empty():
+			selection.clear_selection()
 		elif not menu_overlay.visible:
 			_open_main_menu()
 	elif ke.keycode == KEY_X:
@@ -832,4 +838,3 @@ func _on_load_slot(slot_name: String) -> void:
 		hud.show_toast("Game Loaded: %s (Tick %d)" % [slot_name, sim.tick_count], 2.4)
 	else:
 		hud.show_toast("Load Failed", 2.2)
-

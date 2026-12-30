@@ -56,6 +56,8 @@ var _queue_btn: Button
 var _grp_set_btn: Button
 var _repair_btn: Button
 var _sell_btn: Button
+var _rally_btn: Button
+var _deselect_btn: Button
 var _dump_btn: Button
 var _ctx_row: HBoxContainer
 var _deploy_btn: Button
@@ -330,11 +332,57 @@ func _build_ui(p_world: WorldManager, p_camera: CameraManager) -> void:
 	_unload_tr_btn.pressed.connect(func() -> void: selection.command_unload_transport())
 	_ctx_row.add_child(_unload_tr_btn)
 
+	_repair_btn = _make_btn("Repair", 64)
+	_repair_btn.visible = false
+	_repair_btn.modulate = Color(0.72, 1.0, 0.78)
+	_repair_btn.pressed.connect(func() -> void:
+		var sel_b_r: Dictionary = buildings.get_selected_building() if buildings != null else {}
+		if not sel_b_r.is_empty() and float(sel_b_r["hp"]) >= float(sel_b_r["max_hp"]) - 0.5:
+			show_toast("Structure already at full HP", 1.8)
+			return
+		var armed_r: bool = selection.command_repair_building()
+		show_toast("Repairing structure..." if armed_r else "Repair paused", 1.6)
+	)
+	_ctx_row.add_child(_repair_btn)
+
+	_sell_btn = _make_btn("Sell", 56)
+	_sell_btn.visible = false
+	_sell_btn.modulate = Color(1.0, 0.68, 0.58)
+	_sell_btn.pressed.connect(func() -> void: selection.command_sell_building())
+	_ctx_row.add_child(_sell_btn)
+
+	_rally_btn = _make_btn("Rally", 60)
+	_rally_btn.visible = false
+	_rally_btn.modulate = Color(0.62, 0.94, 1.0)
+	_rally_btn.pressed.connect(func() -> void:
+		if selection.arm_rally_point():
+			show_toast("Tap map to set Rally Point", 2.2)
+	)
+	_ctx_row.add_child(_rally_btn)
+
+	_deselect_btn = _make_btn("Clear", 56)
+	_deselect_btn.visible = false
+	_deselect_btn.modulate = Color(0.84, 0.88, 0.96)
+	_deselect_btn.pressed.connect(func() -> void:
+		if selection != null:
+			selection.clear_selection()
+	)
+	_ctx_row.add_child(_deselect_btn)
+
+	var grp_scroll := ScrollContainer.new()
+	grp_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	grp_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	grp_scroll.custom_minimum_size = Vector2(0, 46)
+	grp_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grp_scroll.mouse_filter = Control.MOUSE_FILTER_PASS
+	cmd_deck.add_child(grp_scroll)
+
 	var grp_row := HBoxContainer.new()
 	grp_row.alignment = BoxContainer.ALIGNMENT_END
+	grp_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grp_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	grp_row.add_theme_constant_override("separation", 5)
-	cmd_deck.add_child(grp_row)
+	grp_scroll.add_child(grp_row)
 
 	_sel_label = Label.new()
 	_sel_label.text = "Sel: 0"
@@ -372,16 +420,6 @@ func _build_ui(p_world: WorldManager, p_camera: CameraManager) -> void:
 	_queue_btn.pressed.connect(func() -> void: selection.toggle_queue_mode())
 	grp_row.add_child(_queue_btn)
 
-	_repair_btn = _make_btn("Repair", 58)
-	_repair_btn.visible = false
-	_repair_btn.pressed.connect(func() -> void: selection.command_repair_building())
-	grp_row.add_child(_repair_btn)
-
-	_sell_btn = _make_btn("Sell", 48)
-	_sell_btn.visible = false
-	_sell_btn.pressed.connect(func() -> void: selection.command_sell_building())
-	grp_row.add_child(_sell_btn)
-
 	_dump_btn = _make_btn("Dump", 50)
 	_dump_btn.visible = false
 	_dump_btn.pressed.connect(func() -> void: selection.command_force_dump_selected())
@@ -392,11 +430,11 @@ func _build_ui(p_world: WorldManager, p_camera: CameraManager) -> void:
 	_sidebar_wrapper.anchor_left = 1.0
 	_sidebar_wrapper.anchor_right = 1.0
 	_sidebar_wrapper.anchor_top = 0.0
-	_sidebar_wrapper.anchor_bottom = 0.72
-	_sidebar_wrapper.offset_left = -268
-	_sidebar_wrapper.offset_top = 66
+	_sidebar_wrapper.anchor_bottom = 1.0
+	_sidebar_wrapper.offset_left = -318
+	_sidebar_wrapper.offset_top = 64
 	_sidebar_wrapper.offset_right = -10
-	_sidebar_wrapper.offset_bottom = 0
+	_sidebar_wrapper.offset_bottom = -152
 	_sidebar_wrapper.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_sidebar_wrapper.add_theme_constant_override("separation", 6)
 	root.add_child(_sidebar_wrapper)
@@ -411,35 +449,40 @@ func _build_ui(p_world: WorldManager, p_camera: CameraManager) -> void:
 	_sidebar_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_sidebar_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_sidebar_panel.add_theme_stylebox_override(
-		"panel", _make_panel_style(Color(0.05, 0.07, 0.11, 0.93), Color(0.32, 0.48, 0.64))
+		"panel", _make_panel_style(Color(0.05, 0.07, 0.11, 0.94), Color(0.34, 0.52, 0.68))
 	)
 	_sidebar_wrapper.add_child(_sidebar_panel)
 
 	var sb_vbox := VBoxContainer.new()
-	sb_vbox.add_theme_constant_override("separation", 6)
+	sb_vbox.add_theme_constant_override("separation", 5)
 	_sidebar_panel.add_child(sb_vbox)
 
-	var tab_row := HBoxContainer.new()
-	tab_row.add_theme_constant_override("separation", 2)
-	sb_vbox.add_child(tab_row)
+	# 2x3 touch-friendly production category grid for Android thumbs
+	var tab_grid := GridContainer.new()
+	tab_grid.columns = 3
+	tab_grid.add_theme_constant_override("h_separation", 4)
+	tab_grid.add_theme_constant_override("v_separation", 4)
+	tab_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sb_vbox.add_child(tab_grid)
 
 	var tab_specs: Array[Array] = [
-		["building", "Bld"],
-		["defense", "Def"],
-		["infantry", "Inf"],
-		["vehicle", "Veh"],
-		["naval", "Nav"],
+		["building", "Build"],
+		["defense", "Defense"],
+		["infantry", "Infantry"],
+		["vehicle", "Vehicle"],
+		["naval", "Naval"],
 		["air", "Air"],
 	]
 	for spec in tab_specs:
 		var t_key: String = str(spec[0])
-		var t_btn: Button = _make_btn(str(spec[1]), 32)
+		var t_btn: Button = _make_btn(str(spec[1]), 0)
+		t_btn.custom_minimum_size = Vector2(0, 36)
 		t_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		t_btn.pressed.connect(func() -> void:
 			_active_tab = t_key
 			_rebuild_production_items()
 		)
-		tab_row.add_child(t_btn)
+		tab_grid.add_child(t_btn)
 		_tab_btns[t_key] = t_btn
 
 	_prod_status_lbl = Label.new()
@@ -456,10 +499,12 @@ func _build_ui(p_world: WorldManager, p_camera: CameraManager) -> void:
 	_prod_progress_bar.custom_minimum_size = Vector2(0, 10)
 	sb_vbox.add_child(_prod_progress_bar)
 
-	# 2-Column RA2-style Cameo Icon Grid inside a ScrollContainer
+	# 2-Column RA2-style Cameo Icon Grid inside a touch-friendly ScrollContainer
 	_prod_scroll = ScrollContainer.new()
 	_prod_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_prod_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_prod_scroll.follow_focus = true
+	_prod_scroll.mouse_filter = Control.MOUSE_FILTER_PASS
 	sb_vbox.add_child(_prod_scroll)
 
 	_prod_grid = GridContainer.new()
@@ -467,6 +512,7 @@ func _build_ui(p_world: WorldManager, p_camera: CameraManager) -> void:
 	_prod_grid.add_theme_constant_override("h_separation", 6)
 	_prod_grid.add_theme_constant_override("v_separation", 6)
 	_prod_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_prod_grid.mouse_filter = Control.MOUSE_FILTER_PASS
 	_prod_scroll.add_child(_prod_grid)
 
 	_prod_cancel_btn = _make_btn("Cancel")
@@ -482,11 +528,20 @@ func _build_ui(p_world: WorldManager, p_camera: CameraManager) -> void:
 	)
 	sb_vbox.add_child(_prod_cancel_btn)
 
+	var cmd_scroll := ScrollContainer.new()
+	cmd_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	cmd_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	cmd_scroll.custom_minimum_size = Vector2(0, 46)
+	cmd_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cmd_scroll.mouse_filter = Control.MOUSE_FILTER_PASS
+	cmd_deck.add_child(cmd_scroll)
+
 	var cmd_bar := HBoxContainer.new()
 	cmd_bar.alignment = BoxContainer.ALIGNMENT_END
+	cmd_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cmd_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cmd_bar.add_theme_constant_override("separation", 6)
-	cmd_deck.add_child(cmd_bar)
+	cmd_scroll.add_child(cmd_bar)
 
 	_mode_btn = _make_btn("Mode: Select")
 	_mode_btn.pressed.connect(func() -> void:
@@ -536,6 +591,7 @@ func _build_ui(p_world: WorldManager, p_camera: CameraManager) -> void:
 		selection.cancel_placement()
 		selection.attack_move_armed = false
 		selection.force_fire_armed = false
+		selection.rally_point_armed = false
 		if input_ctrl != null and input_ctrl.touch_mode != "select":
 			input_ctrl.set_touch_mode("select")
 			_mode_btn.text = "Mode: Select"
@@ -652,7 +708,9 @@ func _create_cameo_tile(
 	item_id: String, s_name: String, cost_v: int, pwr_delta: int, icon_id: String = "", role_tag: String = ""
 ) -> Dictionary:
 	var frame := PanelContainer.new()
-	frame.custom_minimum_size = Vector2(96, 98)
+	frame.custom_minimum_size = Vector2(118, 108)
+	frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	frame.mouse_filter = Control.MOUSE_FILTER_PASS
 	var normal_style: StyleBoxFlat = _make_panel_style(Color(0.08, 0.11, 0.16, 0.96), Color(0.28, 0.44, 0.62))
 	normal_style.content_margin_left = 2
 	normal_style.content_margin_right = 2
@@ -663,12 +721,14 @@ func _create_cameo_tile(
 	var overlay_root := Control.new()
 	overlay_root.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	overlay_root.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	overlay_root.mouse_filter = Control.MOUSE_FILTER_PASS
 	frame.add_child(overlay_root)
 
 	var img := TextureRect.new()
 	img.set_anchors_preset(Control.PRESET_FULL_RECT)
 	img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	img.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	img.texture = _get_cameo_texture(item_id, icon_id)
 	overlay_root.add_child(img)
 
@@ -704,7 +764,7 @@ func _create_cameo_tile(
 	cap_lbl.offset_right = -2
 	cap_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	cap_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	cap_lbl.add_theme_font_size_override("font_size", 10)
+	cap_lbl.add_theme_font_size_override("font_size", 11)
 	cap_lbl.text = "%s\n$%d" % [s_name, cost_v]
 	cap_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	overlay_root.add_child(cap_lbl)
@@ -726,17 +786,18 @@ func _create_cameo_tile(
 	status_lbl.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	status_lbl.offset_left = 3
 	status_lbl.offset_top = 2
-	status_lbl.offset_right = 88
+	status_lbl.offset_right = 112
 	status_lbl.offset_bottom = 20
 	status_lbl.add_theme_font_size_override("font_size", 10)
 	status_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	overlay_root.add_child(status_lbl)
 
-	# Transparent click button covering entire cameo
+	# Transparent click button with MOUSE_FILTER_PASS so vertical touch drags scroll cleanly
 	var click_btn := Button.new()
 	click_btn.set_anchors_preset(Control.PRESET_FULL_RECT)
 	click_btn.flat = true
 	click_btn.focus_mode = Control.FOCUS_NONE
+	click_btn.mouse_filter = Control.MOUSE_FILTER_PASS
 	click_btn.tooltip_text = "%s ($%d)" % [s_name, cost_v]
 	if not role_tag.is_empty():
 		click_btn.tooltip_text += " [%s]" % role_tag
@@ -844,19 +905,28 @@ func _process(delta: float) -> void:
 	var s_veh: int = int(summary["vehicles"])
 	var s_inf: int = int(summary["infantry"])
 	var s_vet: int = int(summary["veterans"]) + int(summary["elites"])
+	var sel_b: Dictionary = buildings.get_selected_building()
+	var show_b_ops: bool = not sel_b.is_empty() and str(sel_b["faction"]) == player_f
 	if s_tot == 0:
-		_sel_label.text = "Sel: 0"
+		if show_b_ops:
+			var b_hp_pct: int = int(round(clampf(float(sel_b["hp"]) / maxf(1.0, float(sel_b["max_hp"])), 0.0, 1.0) * 100.0))
+			var rep_tag: String = " [R]" if bool(sel_b["repairing"]) else ""
+			_sel_label.text = "%s %d%%%s" % [str(sel_b.get("short_name", "Bld")), b_hp_pct, rep_tag]
+		else:
+			_sel_label.text = "Sel: 0"
 	elif s_vet > 0:
 		_sel_label.text = "Sel:%d (%dV/%dI %d*)" % [s_tot, s_veh, s_inf, s_vet]
 	else:
 		_sel_label.text = "Sel:%d (%dV/%dI)" % [s_tot, s_veh, s_inf]
 
-	var sel_b: Dictionary = buildings.get_selected_building()
-	var show_b_ops: bool = not sel_b.is_empty() and str(sel_b["faction"]) == player_f
 	_repair_btn.visible = show_b_ops
 	_sell_btn.visible = show_b_ops
 	if show_b_ops:
 		_repair_btn.text = "Repair*" if bool(sel_b["repairing"]) else "Repair"
+	var show_rally: bool = show_b_ops and not str(sel_b.get("produces", "")).is_empty()
+	if _rally_btn != null:
+		_rally_btn.visible = show_rally
+		_rally_btn.text = "Rally*" if (show_rally and selection.rally_point_armed) else "Rally"
 	if _dump_btn != null:
 		_dump_btn.visible = _has_selected_harvester()
 	_refresh_contextual_touch_controls(sel_b, player_f)
@@ -867,6 +937,9 @@ func _process(delta: float) -> void:
 	if _cancel_mode_btn != null:
 		if selection.placement_active:
 			_cancel_mode_btn.text = "TAP VALID TILE TO PLACE  •  CANCEL"
+			_cancel_mode_btn.visible = true
+		elif selection.rally_point_armed:
+			_cancel_mode_btn.text = "TAP RALLY POINT  •  CANCEL"
 			_cancel_mode_btn.visible = true
 		elif selection.attack_move_armed:
 			_cancel_mode_btn.text = "TAP DESTINATION  •  CANCEL ATK-MOVE"
@@ -880,6 +953,7 @@ func _process(delta: float) -> void:
 		else:
 			_cancel_mode_btn.visible = false
 	_queue_btn.text = "Queue*" if selection.queue_mode else "Queue"
+	_queue_btn.modulate = Color(1.0, 0.84, 0.34) if selection.queue_mode else Color.WHITE
 	_grp_set_btn.text = "Set*" if selection.group_assign_mode else "Set"
 	for i in range(_grp_btns.size()):
 		var cnt: int = selection.get_control_group_count(i + 1)
@@ -914,7 +988,9 @@ func _refresh_production_sidebar(player_f: String) -> void:
 	for tk in _tab_btns.keys():
 		var tb: Button = _tab_btns[tk]
 		var lbl: String = _tab_short_label(str(tk))
-		tb.text = "%s*" % lbl if str(tk) == _active_tab else lbl
+		var is_active: bool = str(tk) == _active_tab
+		tb.text = "%s*" % lbl if is_active else lbl
+		tb.modulate = Color(0.55, 0.94, 1.0) if is_active else Color.WHITE
 
 	var is_struct: bool = _active_tab == "building" or _active_tab == "defense"
 	var ready_id: String = production.get_ready_for_tab(player_f, _active_tab) if is_struct else ""
@@ -984,7 +1060,7 @@ func _refresh_production_sidebar(player_f: String) -> void:
 			btn.disabled = false
 		elif not can_q and not missing_req.is_empty():
 			style.border_color = Color(0.28, 0.30, 0.36)
-			status_lbl.text = "REQ:%s" % missing_req.left(9)
+			status_lbl.text = "REQ:%s" % missing_req.left(12)
 			status_lbl.modulate = Color(0.95, 0.56, 0.38)
 			badge_lbl.text = ""
 			sweep.visible = false
@@ -1003,16 +1079,16 @@ func _refresh_production_sidebar(player_f: String) -> void:
 
 func _tab_short_label(tab_key: String) -> String:
 	if tab_key == "building":
-		return "Bld"
+		return "Build"
 	if tab_key == "defense":
-		return "Def"
+		return "Defense"
 	if tab_key == "infantry":
-		return "Inf"
+		return "Infantry"
 	if tab_key == "naval":
-		return "Nav"
+		return "Naval"
 	if tab_key == "air":
 		return "Air"
-	return "Veh"
+	return "Vehicle"
 
 
 func _draw_power_meter() -> void:
@@ -1104,8 +1180,15 @@ func _refresh_contextual_touch_controls(sel_b: Dictionary, player_f: String) -> 
 	_bridge_btn.visible = show_bridge
 	_load_tr_btn.visible = show_load
 	_unload_tr_btn.visible = show_unload
+	var has_any_sel: bool = not units.get_selected_ids().is_empty() or not sel_b.is_empty()
+	if _deselect_btn != null:
+		_deselect_btn.visible = has_any_sel
+	var show_rally: bool = is_own_b and not str(sel_b.get("produces", "")).is_empty()
 	_ctx_row.visible = (
-		show_deploy
+		has_any_sel
+		or is_own_b
+		or show_rally
+		or show_deploy
 		or show_pack_hq
 		or show_gate
 		or show_garr

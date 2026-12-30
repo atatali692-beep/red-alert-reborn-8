@@ -19,6 +19,7 @@ var marquee_start_screen: Vector2 = Vector2.ZERO
 var marquee_end_screen: Vector2 = Vector2.ZERO
 var attack_move_armed: bool = false
 var force_fire_armed: bool = false
+var rally_point_armed: bool = false
 var queue_mode: bool = false
 var group_assign_mode: bool = false
 var placement_active: bool = false
@@ -83,9 +84,26 @@ func handle_tap(world_iso_pos: Vector2, is_double_tap: bool, camera: Camera2D) -
 		return
 
 	var selected_ids: Array[int] = units.get_selected_ids()
-	var hit_unit: Dictionary = _pick_unit(world_iso_pos)
-	var hit_building: Dictionary = _pick_building(world_iso_pos)
+	var has_unit_sel: bool = not selected_ids.is_empty()
+	var hit_unit: Dictionary = _pick_unit(world_iso_pos, has_unit_sel)
+	var hit_building: Dictionary = _pick_building(world_iso_pos, has_unit_sel)
 	var q_order: bool = queue_mode or Input.is_key_pressed(KEY_SHIFT)
+
+	if rally_point_armed:
+		rally_point_armed = false
+		var sel_b_arm: Dictionary = buildings.get_selected_building()
+		if not sel_b_arm.is_empty() and str(sel_b_arm["faction"]) == player_f and not str(sel_b_arm["produces"]).is_empty():
+			var r_arm_dest: Vector2 = world.iso_to_grid_accurate(world_iso_pos)
+			r_arm_dest = Vector2(
+				clampf(r_arm_dest.x, 0.5, float(world.width) - 1.5),
+				clampf(r_arm_dest.y, 0.5, float(world.height) - 1.5)
+			)
+			if command_bus != null:
+				command_bus.enqueue("rally_point", player_f, {"building_id": int(sel_b_arm["id"]), "dest": r_arm_dest})
+			else:
+				buildings.set_rally_point(int(sel_b_arm["id"]), r_arm_dest, world)
+				effects.spawn_command_ring(r_arm_dest, false)
+			return
 
 	if force_fire_armed and not selected_ids.is_empty():
 		force_fire_armed = false
@@ -135,6 +153,7 @@ func handle_tap(world_iso_pos: Vector2, is_double_tap: bool, camera: Camera2D) -
 			_select_visible_same_type(str(hit_unit["type_id"]), camera)
 		else:
 			units.set_unit_selected(hit_tid, true)
+		rally_point_armed = false
 		selection_changed.emit(units.get_selected_ids().size())
 	elif not hit_unit.is_empty() and _is_hostile(player_f, str(hit_unit["faction"])):
 		# Tap enemy unit -> attack order if units selected
@@ -221,6 +240,7 @@ func handle_tap(world_iso_pos: Vector2, is_double_tap: bool, camera: Camera2D) -
 			units.clear_selection()
 			buildings.clear_selection()
 			hit_building["selected"] = true
+			rally_point_armed = false
 			selection_changed.emit(0)
 	elif not selected_ids.is_empty():
 		# Tap ore cell with harvester(s) -> harvest_patch; otherwise normal move order
@@ -268,18 +288,10 @@ func handle_tap(world_iso_pos: Vector2, is_double_tap: bool, camera: Camera2D) -
 			units.issue_group_move(selected_ids, dest, world, false, q_order)
 			effects.spawn_command_ring(dest, false)
 	else:
-		var sel_b: Dictionary = buildings.get_selected_building()
-		if not sel_b.is_empty() and not str(sel_b["produces"]).is_empty():
-			var r_dest: Vector2 = world.iso_to_grid_accurate(world_iso_pos)
-			if command_bus != null:
-				command_bus.enqueue("rally_point", player_f, {"building_id": int(sel_b["id"]), "dest": r_dest})
-			else:
-				buildings.set_rally_point(int(sel_b["id"]), r_dest, world)
-				effects.spawn_command_ring(r_dest, false)
-		else:
-			units.clear_selection()
-			buildings.clear_selection()
-			selection_changed.emit(0)
+		units.clear_selection()
+		buildings.clear_selection()
+		rally_point_armed = false
+		selection_changed.emit(0)
 
 
 func finish_marquee(viewport: Viewport, _camera: Camera2D) -> void:
@@ -304,9 +316,21 @@ func finish_marquee(viewport: Viewport, _camera: Camera2D) -> void:
 	selection_changed.emit(units.get_selected_ids().size())
 
 
+func clear_selection() -> void:
+	attack_move_armed = false
+	force_fire_armed = false
+	rally_point_armed = false
+	if units != null:
+		units.clear_selection()
+	if buildings != null:
+		buildings.clear_selection()
+	selection_changed.emit(0)
+
+
 func command_stop() -> void:
 	attack_move_armed = false
 	force_fire_armed = false
+	rally_point_armed = false
 	var ids: Array[int] = units.get_selected_ids()
 	if ids.is_empty():
 		return
@@ -320,6 +344,7 @@ func command_stop() -> void:
 func command_guard() -> void:
 	attack_move_armed = false
 	force_fire_armed = false
+	rally_point_armed = false
 	var ids: Array[int] = units.get_selected_ids()
 	if ids.is_empty():
 		return
@@ -333,6 +358,7 @@ func command_guard() -> void:
 func command_scatter() -> void:
 	attack_move_armed = false
 	force_fire_armed = false
+	rally_point_armed = false
 	var ids: Array[int] = units.get_selected_ids()
 	if ids.is_empty():
 		return
@@ -355,6 +381,7 @@ func arm_attack_move() -> void:
 	if units.get_selected_ids().is_empty():
 		return
 	force_fire_armed = false
+	rally_point_armed = false
 	attack_move_armed = not attack_move_armed
 
 
@@ -362,7 +389,22 @@ func arm_force_fire() -> void:
 	if units.get_selected_ids().is_empty():
 		return
 	attack_move_armed = false
+	rally_point_armed = false
 	force_fire_armed = not force_fire_armed
+
+
+func arm_rally_point() -> bool:
+	if buildings == null:
+		return false
+	var sel_b: Dictionary = buildings.get_selected_building()
+	if sel_b.is_empty() or str(sel_b["faction"]) != Services.player_faction(self) or str(sel_b["produces"]).is_empty():
+		rally_point_armed = false
+		return false
+	attack_move_armed = false
+	force_fire_armed = false
+	placement_active = false
+	rally_point_armed = not rally_point_armed
+	return rally_point_armed
 
 
 func toggle_queue_mode() -> bool:
@@ -389,6 +431,7 @@ func arm_building_placement(type_id: String, tab: String = "building") -> bool:
 	placement_footprint = Vector2i(int(fp_arr[0]), int(fp_arr[1]))
 	attack_move_armed = false
 	force_fire_armed = false
+	rally_point_armed = false
 	placement_valid = buildings.can_place_structure_def(
 		placement_cell, def, Services.player_faction(self), world
 	)
@@ -400,6 +443,7 @@ func cancel_placement() -> void:
 	placement_tab = "building"
 	placement_type_id = ""
 	placement_valid = false
+	rally_point_armed = false
 
 
 func update_placement_hover(world_iso_pos: Vector2) -> void:
@@ -826,14 +870,16 @@ func _is_hostile(fac_a: String, fac_b: String) -> bool:
 	return not fac_a.is_empty() and not fac_b.is_empty() and fac_a != "neutral" and fac_b != "neutral" and fac_a != fac_b
 
 
-func _pick_unit(world_iso_pos: Vector2) -> Dictionary:
+func _pick_unit(world_iso_pos: Vector2, has_selection: bool = false) -> Dictionary:
 	var best_u: Dictionary = {}
 	var zoom_x: float = 1.0
 	var vp: Viewport = get_viewport()
 	if vp != null:
 		zoom_x = maxf(0.25, vp.get_canvas_transform().get_scale().x)
-	# Scale touch target radius inversely with zoom so soldiers and tanks stay easy to tap on phones
-	var best_d: float = clampf(46.0 / zoom_x, 38.0, 128.0)
+	# Keep enemies easy to tap; tighten friendly radius when units are selected so nearby ground moves work
+	var enemy_r: float = clampf(46.0 / zoom_x, 38.0, 96.0)
+	var friend_r: float = clampf(28.0 / zoom_x, 22.0, 50.0) if has_selection else clampf(42.0 / zoom_x, 34.0, 82.0)
+	var best_d: float = maxf(enemy_r, friend_r)
 	var player_f: String = Services.player_faction(self)
 	var use_fog: bool = fog != null and fog.enabled
 	for u in units.get_all_units():
@@ -848,13 +894,14 @@ func _pick_unit(world_iso_pos: Vector2) -> Dictionary:
 		var alt_px: float = float(u.get("altitude", 0.0)) * IsometricRenderer.AIR_ALTITUDE_PX
 		var u_iso: Vector2 = world.grid_to_iso(u["pos"]) + Vector2(0.0, -14.0 - alt_px)
 		var d: float = world_iso_pos.distance_to(u_iso)
-		if d < best_d:
+		var max_r: float = friend_r if str(u["faction"]) == player_f else enemy_r
+		if d <= max_r and d < best_d:
 			best_d = d
 			best_u = u
 	return best_u
 
 
-func _pick_building(world_iso_pos: Vector2) -> Dictionary:
+func _pick_building(world_iso_pos: Vector2, has_selection: bool = false) -> Dictionary:
 	var player_f: String = Services.player_faction(self)
 	var use_fog: bool = fog != null and fog.enabled
 	for b in buildings.get_all_buildings():
@@ -862,10 +909,14 @@ func _pick_building(world_iso_pos: Vector2) -> Dictionary:
 			continue
 		if use_fog and str(b["faction"]) != player_f and not fog.is_explored_world(b["pos"]):
 			continue
-		var b_iso: Vector2 = world.grid_to_iso(b["pos"]) + Vector2(0.0, -28.0)
+		var b_iso: Vector2 = world.grid_to_iso(b["pos"]) + Vector2(0.0, -24.0)
 		var fp: Vector2i = b["footprint"]
-		var hit_r: float = float(maxi(fp.x, fp.y)) * 34.0
-		if world_iso_pos.distance_to(b_iso) <= hit_r:
+		var is_own: bool = str(b["faction"]) == player_f
+		var scale_f: float = 0.72 if (has_selection and is_own) else 1.0
+		var rx: float = maxf(36.0, float(fp.x) * 44.0 * scale_f)
+		var ry: float = maxf(30.0, (float(fp.y) * 28.0 + 18.0) * scale_f)
+		var norm_d: float = absf(world_iso_pos.x - b_iso.x) / rx + absf(world_iso_pos.y - b_iso.y) / ry
+		if norm_d <= 1.0:
 			return b
 	return {}
 
@@ -995,4 +1046,3 @@ func _collect_loadable_for_transport(selected_ids: Array[int], tr: Dictionary) -
 			out.append(uid)
 			break
 	return out
-

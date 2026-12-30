@@ -30,6 +30,7 @@
       "name": "Arc Reactor",
       "short_name": "Power",
       "faction": "aegis_alliance",
+      "category_tab": "building",
       "footprint": [
         2,
         2
@@ -52,6 +53,7 @@
       "name": "Tactical Barracks",
       "short_name": "Barracks",
       "faction": "aegis_alliance",
+      "category_tab": "building",
       "footprint": [
         2,
         2
@@ -75,6 +77,7 @@
       "name": "Ore Refinery",
       "short_name": "Refinery",
       "faction": "aegis_alliance",
+      "category_tab": "building",
       "footprint": [
         3,
         2
@@ -100,6 +103,7 @@
       "name": "War Factory",
       "short_name": "Factory",
       "faction": "aegis_alliance",
+      "category_tab": "building",
       "footprint": [
         3,
         2
@@ -361,8 +365,8 @@
       "is_radar": true,
       "produces": "",
       "prerequisite": "iron_refinery",
-      "visual_style": "radar_aegis",
-      "role_tint": "#FCA5A5"
+      "visual_style": "iron_radar_station",
+      "role_tint": "#FFFFFF"
     },
     "iron_tesla_coil": {
       "id": "iron_tesla_coil",
@@ -540,8 +544,8 @@
       "produces": "",
       "weapon_id": "iron_cannon_shell",
       "prerequisite": "iron_depot",
-      "visual_style": "turret_pact",
-      "role_tint": "#F97316"
+      "visual_style": "iron_cannon_turret",
+      "role_tint": "#FFFFFF"
     },
     "iron_flak_tower": {
       "id": "iron_flak_tower",
@@ -898,8 +902,8 @@
       "weapon_id": "coastal_torpedo_gun",
       "turret_turn_rate": 5.2,
       "prerequisite": "aegis_shipyard",
-      "visual_style": "turret_aegis",
-      "role_tint": "#22D3EE"
+      "visual_style": "aegis_coastal_battery",
+      "role_tint": "#FFFFFF"
     },
     "iron_sea_mine_turret": {
       "id": "iron_sea_mine_turret",
@@ -923,8 +927,8 @@
       "weapon_id": "coastal_torpedo_gun",
       "turret_turn_rate": 4.8,
       "prerequisite": "iron_dockyard",
-      "visual_style": "turret_pact",
-      "role_tint": "#F97316"
+      "visual_style": "iron_sea_mine_turret",
+      "role_tint": "#FFFFFF"
     },
     "aegis_airbase": {
       "id": "aegis_airbase",
@@ -1059,8 +1063,8 @@
       "produces": "",
       "prerequisite": "aegis_tech_lab",
       "survivor_count": 1,
-      "visual_style": "refinery_aegis",
-      "role_tint": "#38BDF8"
+      "visual_style": "aegis_ore_purifier",
+      "role_tint": "#FFFFFF"
     },
     "iron_industrial_plant": {
       "id": "iron_industrial_plant",
@@ -1087,8 +1091,8 @@
       "produces": "",
       "prerequisite": "iron_tech_lab",
       "survivor_count": 2,
-      "visual_style": "factory_aegis",
-      "role_tint": "#FB923C"
+      "visual_style": "iron_industrial_plant",
+      "role_tint": "#FFFFFF"
     }
   }
 }
