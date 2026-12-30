@@ -1147,7 +1147,7 @@ func step_movement(
 						clampf(pos.x, 0.5, float(world.width) - 1.5),
 						clampf(pos.y, 0.5, float(world.height) - 1.5)
 					)
-			var target_angle: float = final_vel.angle()
+			var target_angle: float = desired_vel.angle() if desired_vel.length_squared() > 0.04 else final_vel.angle()
 			u["facing"] = _rotate_toward(float(u["facing"]), target_angle, float(u.get("hull_turn_rate", u["turn_rate"])) * dt)
 			if not bool(u["has_turret"]) or str(u["target_kind"]).is_empty():
 				u["turret_angle"] = _rotate_toward(

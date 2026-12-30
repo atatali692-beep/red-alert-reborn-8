@@ -875,33 +875,47 @@ func _draw_air_unit(u: Dictionary) -> void:
 		if not flash and hp_air <= 0.35:
 			a_tint = a_tint * Color(0.75, 0.65, 0.62, 1.0)
 		var flip_air: bool = fwd.x < 0.0
-		var tilt_air: float = clampf(fwd.y * 0.14 * (-1.0 if flip_air else 1.0), -0.16, 0.16)
+		var local_air_ang: float = atan2(fwd.y, absf(fwd.x))
+		var sx_sign: float = -1.0 if flip_air else 1.0
+		var base_air_tilt: float = (local_air_ang - 0.464) * sx_sign
 		if mode == "jet":
-			_draw_naval_air_sprite(Rect2(0.0, 256.0, 256.0, 256.0), air_p, 92.0 if is_aegis_air else 96.0, flip_air, a_tint, tilt_air)
+			var jet_sz: float = 92.0 if is_aegis_air else 96.0
+			var jet_tilt: float = clampf(base_air_tilt * 0.78, -0.68, 0.68)
+			_draw_naval_air_sprite(Rect2(0.0, 256.0, 256.0, 256.0), air_p, jet_sz, flip_air, a_tint, jet_tilt)
 			if alt > 0.25:
-				draw_circle(air_p - fwd * 22.0, 4.5 + 1.5 * sin(_time * 28.0), Color(1.0, 0.60, 0.18, 0.86))
+				var pulse_ab: float = 3.6 + 1.4 * sin(_time * 32.0)
+				var noz_offsets: Array[Vector2] = [Vector2(-0.255, -0.185), Vector2(-0.315, -0.125)]
+				for noz_lp: Vector2 in noz_offsets:
+					var np: Vector2 = _xform_sprite_pt(air_p, noz_lp * jet_sz, flip_air, jet_tilt)
+					draw_circle(np, pulse_ab, Color(1.0, 0.56, 0.14, 0.88))
+					draw_circle(np, pulse_ab * 0.52, Color(1.0, 0.94, 0.68, 0.92))
 		elif mode == "airship":
 			var dir_tint: Color = a_tint * (Color(0.85, 0.95, 1.12, 1.0) if is_aegis_air else Color.WHITE)
-			_draw_naval_air_sprite(Rect2(512.0, 256.0, 256.0, 256.0), air_p, 134.0, flip_air, dir_tint, tilt_air * 0.5)
+			var dir_tilt: float = clampf((local_air_ang - 0.52) * sx_sign * 0.42, -0.26, 0.26)
+			_draw_naval_air_sprite(Rect2(512.0, 256.0, 256.0, 256.0), air_p, 134.0, flip_air, dir_tint, dir_tilt)
 		elif mode == "transport_heli":
-			_draw_naval_air_sprite(Rect2(768.0, 256.0, 256.0, 256.0), air_p, 114.0, flip_air, a_tint, tilt_air * 0.55)
+			var th_sz: float = 114.0
+			var th_tilt: float = clampf(base_air_tilt * 0.52, -0.38, 0.38)
+			_draw_naval_air_sprite(Rect2(768.0, 256.0, 256.0, 256.0), air_p, th_sz, flip_air, a_tint, th_tilt)
 			if alt > 0.15:
 				var rt_ang: float = _time * 28.0
-				var rt_v1 := Vector2(cos(rt_ang), sin(rt_ang) * 0.42) * 24.0
-				var rt_v2 := Vector2(-sin(rt_ang), cos(rt_ang) * 0.42) * 24.0
-				var h_front: Vector2 = air_p + fwd * 14.0 + Vector2(0.0, -14.0)
-				var h_rear: Vector2 = air_p - fwd * 16.0 + Vector2(0.0, -20.0)
-				draw_line(h_front - rt_v1, h_front + rt_v1, Color(0.88, 0.92, 0.98, 0.32), 1.8)
-				draw_line(h_rear - rt_v2, h_rear + rt_v2, Color(0.88, 0.92, 0.98, 0.30), 1.8)
+				var rt_v1 := Vector2(cos(rt_ang), sin(rt_ang) * 0.42) * 23.0
+				var rt_v2 := Vector2(-sin(rt_ang), cos(rt_ang) * 0.42) * 23.0
+				var h_front: Vector2 = _xform_sprite_pt(air_p, Vector2(0.18, -0.04) * th_sz, flip_air, th_tilt)
+				var h_rear: Vector2 = _xform_sprite_pt(air_p, Vector2(-0.22, -0.27) * th_sz, flip_air, th_tilt)
+				draw_line(h_front - rt_v1, h_front + rt_v1, Color(0.90, 0.94, 0.99, 0.36), 1.8)
+				draw_line(h_rear - rt_v2, h_rear + rt_v2, Color(0.90, 0.94, 0.99, 0.34), 1.8)
 		else:
-			_draw_naval_air_sprite(Rect2(256.0, 256.0, 256.0, 256.0), air_p, 98.0, flip_air, a_tint, tilt_air * 0.65)
+			var gh_sz: float = 98.0
+			var gh_tilt: float = clampf(base_air_tilt * 0.56, -0.42, 0.42)
+			_draw_naval_air_sprite(Rect2(256.0, 256.0, 256.0, 256.0), air_p, gh_sz, flip_air, a_tint, gh_tilt)
 			if alt > 0.15:
 				var r_ang: float = _time * 28.0
 				var r_vec := Vector2(cos(r_ang), sin(r_ang) * 0.45) * 30.0
 				var r_vec2 := Vector2(-sin(r_ang), cos(r_ang) * 0.45) * 30.0
-				var hub_p: Vector2 = air_p + Vector2(0.0, -10.0)
-				draw_line(hub_p - r_vec, hub_p + r_vec, Color(0.88, 0.92, 0.98, 0.42), 2.2)
-				draw_line(hub_p - r_vec2, hub_p + r_vec2, Color(0.88, 0.92, 0.98, 0.30), 1.8)
+				var hub_p: Vector2 = _xform_sprite_pt(air_p, Vector2(0.025, -0.12) * gh_sz, flip_air, gh_tilt)
+				draw_line(hub_p - r_vec, hub_p + r_vec, Color(0.88, 0.92, 0.98, 0.40), 2.2)
+				draw_line(hub_p - r_vec2, hub_p + r_vec2, Color(0.88, 0.92, 0.98, 0.28), 1.8)
 	elif mode == "jet":
 		var pts := PackedVector2Array([air_p + fwd * 24.0, air_p - fwd * 8.0 + right * 20.0, air_p - fwd * 17.0 + right * 5.0, air_p - fwd * 17.0 - right * 5.0, air_p - fwd * 8.0 - right * 20.0])
 		draw_colored_polygon(pts, body_col)
@@ -1235,12 +1249,18 @@ func _draw_unit(u: Dictionary) -> void:
 
 		# Vehicle damage state tinting
 		var v_hp_r: float = clampf(float(u["hp"]) / maxf(1.0, float(u["max_hp"])), 0.0, 1.0)
+		var is_harv: bool = bool(u.get("is_harvester", str(u["type_id"]).find("harvester") != -1))
+		var cargo_r: float = resources.get_harvester_ratio(int(u["id"])) if (is_harv and resources != null) else 0.0
 		var v_tint: Color = tint
 		if not flash:
 			if v_hp_r <= 0.25:
 				v_tint = tint * Color(0.68, 0.58, 0.54, 1.0)
 			elif v_hp_r <= 0.50:
 				v_tint = tint * Color(0.84, 0.80, 0.76, 1.0)
+			elif is_harv and cargo_r >= 0.65:
+				v_tint = tint * Color(1.08, 1.03, 0.86, 1.0)
+			elif is_harv and cargo_r <= 0.05:
+				v_tint = tint * Color(0.92, 0.94, 0.98, 1.0)
 
 		var p6_region := _get_phase6_vehicle_region(str(u.get("type_id", "")))
 		if _tex_vehicles_p6 != null and p6_region.size.x > 0.0:
@@ -1270,7 +1290,8 @@ func _draw_unit(u: Dictionary) -> void:
 			if not flash and v6_tid != "aegis_prism_tank" and v6_tid != "iron_titan_tank":
 				v6_tint = v_tint * (Color(0.90, 0.96, 1.08, 1.0) if is_aegis_v6 else Color(1.08, 0.88, 0.84, 1.0))
 			var flip_v6: bool = s_iso.x < 0.0
-			var tilt_v6: float = clampf(s_iso.y * 0.08 * (-1.0 if flip_v6 else 1.0), -0.09, 0.09)
+			var v6_ang: float = atan2(s_iso.y, absf(s_iso.x))
+			var tilt_v6: float = clampf((v6_ang - 0.464) * 0.42, -0.34, 0.34) * (-1.0 if flip_v6 else 1.0)
 			_draw_vehicles_p6_sprite(p6_region, p + Vector2(0.0, -14.0) + shift_vec * 0.65, v6_sz, flip_v6, v6_tint, tilt_v6)
 		elif atlas_mgr.has_split_turret(style):
 			var h_dir: int = _angle_to_dir16(hull_ang)
@@ -1287,28 +1308,18 @@ func _draw_unit(u: Dictionary) -> void:
 			draw_texture_rect_region(tex, dst_h, h_rect, v_tint)
 			draw_texture_rect_region(tex, dst_t, t_rect, v_tint)
 		else:
-			# Draw hull aligned to tread facing; overlay crisp independent barrel when tracking sideways
-			var has_t: bool = bool(u.get("has_turret", false))
-			var ang_diff: float = absf(wrapf(t_ang - hull_ang, -PI, PI)) if has_t else 0.0
-			var body_ang: float = hull_ang if (has_t and ang_diff >= 0.24) else t_ang
-			var dir_idx: int = _angle_to_dir8(body_ang)
+			# Align 8-direction vehicle sprites strictly to hull movement facing (no double-barrel overlay)
+			var dir_idx: int = _angle_to_dir8(hull_ang)
 			var col: int = dir_idx % 4
 			var row: int = int(floor(float(dir_idx) / 4.0))
 			var src_r := Rect2(float(col * 256), float(row * 256), 256.0, 256.0)
-			var body_shift: Vector2 = Vector2.ZERO if (has_t and ang_diff >= 0.24) else shift_vec
 			var dst := Rect2(
-				p.x - draw_sz * 0.5 + body_shift.x,
-				p.y - draw_sz * 0.56 + body_shift.y,
+				p.x - draw_sz * 0.5 + shift_vec.x * 0.65,
+				p.y - draw_sz * 0.56 + shift_vec.y * 0.65,
 				draw_sz,
 				draw_sz
 			)
 			draw_texture_rect_region(tex, dst, src_r, v_tint)
-			if has_t and ang_diff >= 0.24 and _current_lod == LodBand.FULL:
-				var pivot: Vector2 = p + Vector2(0.0, -18.0) + shift_vec
-				var tip: Vector2 = pivot + r_off.normalized() * 26.0
-				draw_line(pivot, tip, Color(0.14, 0.16, 0.20, 0.92), 5.2)
-				draw_line(pivot, tip, team_col.lightened(0.2), 2.4)
-				draw_circle(pivot, 5.5, Color(0.20, 0.24, 0.28, 0.92))
 
 		if v_hp_r <= 0.25 and _current_lod == LodBand.FULL:
 			var fp_v: float = 0.55 + 0.45 * sin(_time * 16.0)
@@ -1325,10 +1336,8 @@ func _draw_unit(u: Dictionary) -> void:
 				draw_arc(Vector2.ZERO, 30.0, 0.0, TAU, 20, Color(0.32, 0.88, 1.0, 0.28 + 0.14 * sin(_time * 5.0)), 1.8)
 				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		draw_circle(p + Vector2(-26.0, -50.0), 3.6, team_col)
-		if bool(u.get("is_harvester", str(u["type_id"]).find("harvester") != -1)) and resources != null:
-			var cargo_r: float = resources.get_harvester_ratio(int(u["id"]))
-			if cargo_r > 0.01 or selected:
-				_draw_cargo_bar(p + Vector2(0.0, -46.0), 42.0, cargo_r)
+		if is_harv and resources != null and (cargo_r > 0.01 or selected):
+			_draw_cargo_bar(p + Vector2(0.0, -46.0), 42.0, cargo_r)
 		if v_rank > 0:
 			_draw_veterancy_badge(p + Vector2(26.0, -50.0), v_rank)
 	else:
@@ -1536,8 +1545,10 @@ func _draw_naval_unit(
 			elif hp_r <= 0.50:
 				n_tint = n_tint * Color(0.84, 0.80, 0.78, 1.0)
 		var flip_n: bool = f_iso.x < 0.0
-		var tilt_n: float = clampf(f_iso.y * 0.10 * (-1.0 if flip_n else 1.0), -0.10, 0.10)
-		_draw_naval_air_sprite(n_region, body_p + Vector2(0.0, -8.0), n_sz, flip_n, n_tint, tilt_n)
+		var n_ang: float = atan2(f_iso.y, absf(f_iso.x))
+		var tilt_n: float = clampf((n_ang - 0.56) * 0.48, -0.40, 0.40) * (-1.0 if flip_n else 1.0)
+		var sprite_n_pos: Vector2 = body_p + Vector2(0.0, -8.0)
+		_draw_naval_air_sprite(n_region, sprite_n_pos, n_sz, flip_n, n_tint, tilt_n)
 		if render_kind == "naval_sub" and bool(u.get("stealthed", false)):
 			draw_set_transform(p + Vector2(0.0, 1.0), 0.0, Vector2(1.0, 0.5))
 			draw_arc(Vector2.ZERO, 24.0, 0.0, TAU, 16, Color(0.32, 0.90, 1.0, 0.35 + 0.15 * sin(_time * 4.5)), 1.4)
@@ -1545,8 +1556,8 @@ func _draw_naval_unit(
 		if render_kind == "naval_lander":
 			var pass_list_s: Array = u.get("passengers", [])
 			for pi in range(pass_list_s.size()):
-				var p_off_s: Vector2 = f_iso * (8.0 - float(pi) * 4.5) + Vector2(0.0, -10.0)
-				draw_circle(body_p + p_off_s, 3.0, Color(0.98, 0.88, 0.28, 0.95))
+				var lp_s := Vector2((0.12 - float(pi) * 0.06) * n_sz, -0.02 * n_sz)
+				draw_circle(_xform_sprite_pt(sprite_n_pos, lp_s, flip_n, tilt_n), 3.0, Color(0.98, 0.88, 0.28, 0.95))
 		if hp_r <= 0.25 and _current_lod == LodBand.FULL:
 			var fp_ns: float = 0.55 + 0.45 * sin(_time * 16.0)
 			draw_circle(body_p + Vector2(0.0, -16.0), 6.5 + fp_ns * 2.5, Color(1.0, 0.40, 0.10, 0.46))
@@ -1558,121 +1569,32 @@ func _draw_naval_unit(
 			_draw_veterancy_badge(p + Vector2(bar_w_s * 0.5 + 6.0, bar_y + 2.0), n_rank_s)
 		return
 
+	# Compact geometric fallback only if naval_air_atlas.png failed to load
 	var hull_pts := PackedVector2Array([
 		body_p + f_iso * hull_len,
 		body_p + f_iso * (hull_len * 0.42) + r_iso * hull_w,
-		body_p - f_iso * (hull_len * 0.78) + r_iso * (hull_w * 0.85),
+		body_p - f_iso * (hull_len * 0.80) + r_iso * (hull_w * 0.85),
 		body_p - f_iso * hull_len,
-		body_p - f_iso * (hull_len * 0.78) - r_iso * (hull_w * 0.85),
+		body_p - f_iso * (hull_len * 0.80) - r_iso * (hull_w * 0.85),
 		body_p + f_iso * (hull_len * 0.42) - r_iso * hull_w,
 	])
-	if render_kind == "naval_lander":
-		hull_pts = PackedVector2Array([
-			body_p + f_iso * hull_len + r_iso * (hull_w * 0.82),
-			body_p + f_iso * hull_len - r_iso * (hull_w * 0.82),
-			body_p - f_iso * (hull_len * 0.90) - r_iso * hull_w,
-			body_p - f_iso * (hull_len * 0.90) + r_iso * hull_w,
-		])
-	elif render_kind == "naval_carrier":
-		hull_pts = PackedVector2Array([
-			body_p + f_iso * hull_len + r_iso * (hull_w * 0.72),
-			body_p + f_iso * (hull_len * 0.25) + r_iso * hull_w,
-			body_p - f_iso * (hull_len * 0.92) + r_iso * (hull_w * 0.92),
-			body_p - f_iso * (hull_len * 0.92) - r_iso * (hull_w * 0.92),
-			body_p + f_iso * (hull_len * 0.25) - r_iso * hull_w,
-			body_p + f_iso * hull_len - r_iso * (hull_w * 0.72),
-		])
-
 	draw_colored_polygon(hull_pts, base_hull)
 	var hull_outline := PackedVector2Array(hull_pts)
 	hull_outline.append(hull_pts[0])
 	draw_polyline(hull_outline, dark_trim, 1.8)
-
-	# Archetype-specific upper decks, turrets, and visual callouts
-	if render_kind == "naval_sub":
-		var tower_p: Vector2 = body_p + f_iso * 3.0 + Vector2(0.0, -5.0)
-		draw_line(body_p - f_iso * 16.0, body_p + f_iso * 16.0, team_a, 2.2)
-		draw_circle(tower_p, 6.2, deck_col)
-		draw_arc(tower_p, 6.2, 0.0, TAU, 16, dark_trim, 1.4)
-		draw_line(tower_p + Vector2(0.0, -2.0), tower_p + Vector2(0.0, -11.0), Color(0.75, 0.92, 1.0, 0.85 * alpha_m), 1.8)
-		if bool(u.get("stealthed", false)):
-			draw_set_transform(p + Vector2(0.0, 1.0), 0.0, Vector2(1.0, 0.5))
-			draw_arc(Vector2.ZERO, 24.0, 0.0, TAU, 16, Color(0.32, 0.90, 1.0, 0.35 + 0.15 * sin(_time * 4.5)), 1.4)
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	elif render_kind == "naval_lander":
-		var bay_pts := PackedVector2Array([
-			body_p + f_iso * 16.0 + r_iso * 9.0,
-			body_p + f_iso * 16.0 - r_iso * 9.0,
-			body_p - f_iso * 14.0 - r_iso * 9.0,
-			body_p - f_iso * 14.0 + r_iso * 9.0,
-		])
-		draw_colored_polygon(bay_pts, Color(0.14, 0.18, 0.22, alpha_m))
-		# Bow ramp highlight + twin rear fan shrouds
-		draw_line(body_p + f_iso * 26.0 - r_iso * 10.0, body_p + f_iso * 26.0 + r_iso * 10.0, team_a, 3.2)
-		draw_circle(body_p - f_iso * 21.0 + r_iso * 8.0, 5.2, dark_trim)
-		draw_circle(body_p - f_iso * 21.0 - r_iso * 8.0, 5.2, dark_trim)
-		var pass_list: Array = u.get("passengers", [])
-		for pi in range(pass_list.size()):
-			var p_off: Vector2 = f_iso * (8.0 - float(pi) * 4.5) + Vector2(0.0, -4.0)
-			draw_circle(body_p + p_off, 2.5, Color(0.98, 0.88, 0.28, 0.95))
-	elif render_kind == "naval_carrier":
-		# Angled flight deck stripe + starboard island bridge
-		draw_line(body_p - f_iso * 34.0 - r_iso * 2.0, body_p + f_iso * 36.0 + r_iso * 3.0, Color(0.90, 0.94, 0.98, 0.72 * alpha_m), 2.0)
-		var island_p: Vector2 = body_p + f_iso * 6.0 + r_iso * 11.0 + Vector2(0.0, -9.0)
-		draw_rect(Rect2(island_p.x - 8.0, island_p.y - 6.0, 16.0, 12.0), deck_col)
-		draw_rect(Rect2(island_p.x - 8.0, island_p.y - 6.0, 16.0, 12.0), dark_trim, false, 1.4)
-		draw_rect(Rect2(island_p.x - 5.0, island_p.y - 3.0, 10.0, 3.0), team_a)
-		for di in range(2):
-			var dp: Vector2 = body_p + f_iso * (-18.0 + float(di) * 14.0) - r_iso * 5.0 + Vector2(0.0, -2.0)
-			draw_circle(dp, 3.2, team_a)
-	elif render_kind == "naval_dreadnought":
-		var cit_p: Vector2 = body_p - f_iso * 2.0 + Vector2(0.0, -9.0)
-		draw_rect(Rect2(cit_p.x - 10.0, cit_p.y - 7.0, 20.0, 14.0), deck_col)
-		draw_rect(Rect2(cit_p.x - 10.0, cit_p.y - 7.0, 20.0, 14.0), dark_trim, false, 1.5)
-		draw_rect(Rect2(cit_p.x - 6.0, cit_p.y - 4.0, 12.0, 3.2), team_a)
-		for ti in [-1.0, 1.0]:
-			var bat_p: Vector2 = body_p + f_iso * (20.0 * ti) + Vector2(0.0, -3.0)
-			draw_circle(bat_p, 6.2, deck_col)
-			draw_line(bat_p, bat_p + t_iso * 16.0, dark_trim, 3.8)
-			draw_line(bat_p, bat_p + t_iso * 16.0, team_a, 1.6)
-	elif render_kind == "naval_aa":
-		var bridge_p: Vector2 = body_p - f_iso * 6.0 + Vector2(0.0, -8.0)
-		draw_rect(Rect2(bridge_p.x - 7.0, bridge_p.y - 5.0, 14.0, 10.0), deck_col)
-		draw_rect(Rect2(bridge_p.x - 7.0, bridge_p.y - 5.0, 14.0, 10.0), team_a, false, 1.5)
-		var aa_p: Vector2 = body_p + f_iso * 12.0 + Vector2(0.0, -4.0)
-		draw_circle(aa_p, 5.6, deck_col)
-		draw_line(aa_p - r_iso * 2.5, aa_p - r_iso * 2.5 + t_iso * 13.0, Color(0.95, 0.90, 0.35, alpha_m), 2.4)
-		draw_line(aa_p + r_iso * 2.5, aa_p + r_iso * 2.5 + t_iso * 13.0, Color(0.95, 0.90, 0.35, alpha_m), 2.4)
-	elif render_kind == "naval_destroyer":
-		var br_d: Vector2 = body_p - f_iso * 2.0 + Vector2(0.0, -8.0)
-		draw_rect(Rect2(br_d.x - 7.0, br_d.y - 5.0, 14.0, 10.0), deck_col)
-		draw_rect(Rect2(br_d.x - 7.0, br_d.y - 5.0, 14.0, 10.0), dark_trim, false, 1.3)
-		var gun_p: Vector2 = body_p + f_iso * 16.0 + Vector2(0.0, -4.0)
-		draw_circle(gun_p, 5.0, team_a)
-		draw_line(gun_p, gun_p + t_iso * 15.0, dark_trim, 3.2)
-		draw_line(gun_p, gun_p + t_iso * 15.0, Color(0.88, 0.94, 0.98, alpha_m), 1.4)
-		# Stern depth-charge rack
-		var dc_p: Vector2 = body_p - f_iso * 22.0 + Vector2(0.0, -3.0)
-		draw_line(dc_p - r_iso * 5.0, dc_p + r_iso * 5.0, Color(0.22, 0.90, 1.0, 0.9 * alpha_m), 2.6)
-	else:
-		# Corvette / Patrol boat
-		var cab_p: Vector2 = body_p - f_iso * 3.0 + Vector2(0.0, -6.0)
-		draw_circle(cab_p, 5.5, deck_col)
-		draw_circle(cab_p, 3.0, team_a)
-		var mg_p: Vector2 = body_p + f_iso * 10.0 + Vector2(0.0, -3.0)
-		draw_line(mg_p, mg_p + t_iso * 12.0, dark_trim, 2.8)
-		draw_line(mg_p, mg_p + t_iso * 12.0, team_a, 1.3)
-
-	if hp_r <= 0.25 and _current_lod == LodBand.FULL:
-		var fp_n: float = 0.55 + 0.45 * sin(_time * 16.0)
-		draw_circle(body_p + Vector2(0.0, -14.0), 6.5 + fp_n * 2.5, Color(1.0, 0.40, 0.10, 0.46))
-
+	draw_circle(body_p - f_iso * 3.0 + Vector2(0.0, -5.0), 5.5, deck_col)
+	draw_line(body_p + f_iso * 6.0, body_p + f_iso * 6.0 + t_iso * 14.0, team_a, 2.2)
 	var n_rank: int = int(u.get("veterancy", 0))
 	var bar_w: float = 52.0 if (render_kind == "naval_carrier" or render_kind == "naval_dreadnought") else 40.0
 	_draw_health_bar(p + Vector2(0.0, bar_y), bar_w, hp_r, selected)
 	draw_circle(p + Vector2(-bar_w * 0.5 - 6.0, bar_y + 2.0), 3.6, team_col)
 	if n_rank > 0:
 		_draw_veterancy_badge(p + Vector2(bar_w * 0.5 + 6.0, bar_y + 2.0), n_rank)
+
+
+func _xform_sprite_pt(center: Vector2, local_offset: Vector2, flip_x: bool, tilt_rad: float) -> Vector2:
+	var scaled := Vector2(-local_offset.x if flip_x else local_offset.x, local_offset.y)
+	return center + scaled.rotated(tilt_rad)
 
 
 func _draw_naval_air_sprite(

@@ -457,6 +457,13 @@ func _step_harvesting(
 	world.set_ore_amount(mine_cell.x, mine_cell.y, avail - taken)
 	hd["cargo"] = minf(max_cargo, float(hd["cargo"]) + float(taken))
 	hd["value_mult"] = maxf(float(hd.get("value_mult", 1.0)), cell_mult)
+	var to_ore: Vector2 = Vector2(float(mine_cell.x), float(mine_cell.y)) - Vector2(u["pos"])
+	if to_ore.length_squared() > 0.04:
+		var ore_ang: float = to_ore.angle()
+		var ore_diff: float = wrapf(ore_ang - float(u["facing"]), -PI, PI)
+		var max_ht: float = float(u.get("hull_turn_rate", u.get("turn_rate", 3.0))) * dt
+		u["facing"] = float(u["facing"]) + clampf(ore_diff, -max_ht, max_ht)
+	u["vel"] = Vector2.ZERO
 	u["walk_phase"] = float(u["walk_phase"]) + dt * 6.0
 	if float(hd["cargo"]) >= max_cargo - 0.1:
 		_release_ore_claim(uid)
@@ -519,6 +526,16 @@ func _step_unloading(
 	buildings: BuildingManager
 ) -> void:
 	var cargo: float = float(hd["cargo"])
+	var drop_id_u: int = int(hd.get("drop_building_id", -1))
+	var drop_u: Dictionary = buildings.get_building(drop_id_u) if drop_id_u > 0 else {}
+	if not drop_u.is_empty():
+		var to_ref: Vector2 = Vector2(drop_u["pos"]) - Vector2(u["pos"])
+		if to_ref.length_squared() > 0.01:
+			var ref_ang: float = to_ref.angle()
+			var ref_diff: float = wrapf(ref_ang - float(u["facing"]), -PI, PI)
+			var max_rt: float = float(u.get("hull_turn_rate", u.get("turn_rate", 3.0))) * dt
+			u["facing"] = float(u["facing"]) + clampf(ref_diff, -max_rt, max_rt)
+	u["vel"] = Vector2.ZERO
 	if cargo <= 0.1:
 		hd["cargo"] = 0.0
 		hd["value_mult"] = 1.0
