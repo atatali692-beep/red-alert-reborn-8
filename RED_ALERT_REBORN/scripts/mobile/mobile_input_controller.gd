@@ -179,16 +179,19 @@ func _handle_touch(ev: InputEventScreenTouch) -> void:
 			_active_touch_idx = -1
 			_dragging = false
 		if was_single:
-			if was_marquee:
+			if selection.placement_drag_active:
+				var w_iso_end: Vector2 = get_viewport().get_canvas_transform().affine_inverse() * ev.position
+				selection.finish_placement_drag(w_iso_end)
+				queue_redraw()
+			elif was_marquee:
 				var rect := Rect2(start_pos, ev.position - start_pos).abs()
 				if rect.size.x < TOUCH_TINY_MARQUEE_PX and rect.size.y < TOUCH_TINY_MARQUEE_PX:
-					# Finger tremor on Android phone -> treat as intentional tap
 					selection.marquee_active = false
 					queue_redraw()
 					_dispatch_tap(ev.position)
 				else:
 					selection.marquee_end_screen = ev.position
-					selection.finish_marquee(get_viewport(), camera)
+					_finish_smart_marquee(rect)
 					queue_redraw()
 			elif not was_active_drag:
 				_dispatch_tap(ev.position)
@@ -230,7 +233,13 @@ func _handle_touch_drag(ev: InputEventScreenDrag) -> void:
 	if ev.position.distance_to(_drag_origin) > TOUCH_DRAG_THRESHOLD_PX:
 		_dragging = true
 	if _dragging:
-		if touch_mode == "pan":
+		if selection.is_wall_placement_active():
+			var xform: Transform2D = get_viewport().get_canvas_transform().affine_inverse()
+			if not selection.placement_drag_active:
+				selection.start_placement_drag(xform * _drag_origin)
+			selection.update_placement_drag(xform * ev.position)
+			queue_redraw()
+		elif touch_mode == "pan":
 			camera.pan_by_screen_delta(ev.relative)
 		else:
 			selection.marquee_active = true
@@ -266,7 +275,11 @@ func _handle_mouse_button(ev: InputEventMouseButton) -> void:
 				selection.marquee_start_screen = ev.position
 				selection.marquee_end_screen = ev.position
 		else:
-			if selection.marquee_active:
+			if selection.placement_drag_active:
+				var w_iso_m: Vector2 = get_viewport().get_canvas_transform().affine_inverse() * ev.position
+				selection.finish_placement_drag(w_iso_m)
+				queue_redraw()
+			elif selection.marquee_active:
 				selection.finish_marquee(get_viewport(), camera)
 				queue_redraw()
 			elif not _dragging:
@@ -289,7 +302,13 @@ func _handle_mouse_motion(ev: InputEventMouseMotion) -> void:
 		if ev.position.distance_to(_drag_origin) > MOUSE_DRAG_THRESHOLD_PX:
 			_dragging = true
 		if _dragging:
-			if touch_mode == "pan":
+			if selection.is_wall_placement_active():
+				var xform_m: Transform2D = get_viewport().get_canvas_transform().affine_inverse()
+				if not selection.placement_drag_active:
+					selection.start_placement_drag(xform_m * _drag_origin)
+				selection.update_placement_drag(xform_m * ev.position)
+				queue_redraw()
+			elif touch_mode == "pan":
 				camera.pan_by_screen_delta(ev.relative)
 			else:
 				selection.marquee_active = true
@@ -306,3 +325,14 @@ func _dispatch_tap(screen_pos: Vector2) -> void:
 	_last_tap_pos = screen_pos
 	var world_iso: Vector2 = get_viewport().get_canvas_transform().affine_inverse() * screen_pos
 	selection.handle_tap(world_iso, is_double, camera)
+
+
+func _finish_smart_marquee(rect: Rect2) -> void:
+	var prev_sel: Array[int] = selection.units.get_selected_ids() if selection.units != null else []
+	selection.finish_marquee(get_viewport(), camera)
+	var after_sel: int = selection.units.get_selected_ids().size() if selection.units != null else 0
+	# If player already had units selected and accidentally did a tiny empty drag, treat as move tap
+	if not prev_sel.is_empty() and after_sel == 0 and rect.size.x < 56.0 and rect.size.y < 56.0:
+		for uid in prev_sel:
+			selection.units.set_unit_selected(uid, true)
+		_dispatch_tap(rect.get_center())

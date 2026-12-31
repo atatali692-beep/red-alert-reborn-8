@@ -195,6 +195,9 @@ func _execute_building_cmd(kind: String, faction: String, data: Dictionary) -> v
 		"toggle_gate":
 			if _buildings != null:
 				_buildings.toggle_gate(int(data.get("building_id", -1)))
+		"rotate_gate":
+			if _buildings != null:
+				_buildings.rotate_gate(int(data.get("building_id", -1)))
 		"garrison":
 			if _units != null and _buildings != null:
 				_buildings.garrison_unit(int(data.get("building_id", -1)), int(data.get("unit_id", -1)), _units)

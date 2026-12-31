@@ -32,6 +32,8 @@ var extra_ais: Array[AIManager] = []
 var _map_index: int = 0
 var _active_config: Dictionary = {}
 var _match_active: bool = false
+var _combat_music_timer: float = 0.0
+var _music_poll_accum: float = 0.0
 
 
 func _ready() -> void:
@@ -189,6 +191,24 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	sim.advance(delta)
+	_update_dynamic_music(delta)
+
+
+func _update_dynamic_music(delta: float) -> void:
+	if not _match_active or audio == null or menu_overlay == null or menu_overlay.visible:
+		return
+	if _combat_music_timer > 0.0:
+		_combat_music_timer = maxf(0.0, _combat_music_timer - delta)
+	_music_poll_accum += delta
+	if _music_poll_accum >= 0.45:
+		_music_poll_accum = 0.0
+		if projectiles != null:
+			for p in projectiles.get_pool():
+				if bool(p["active"]):
+					_combat_music_timer = 14.0
+					break
+		var target_stem: String = "combat" if _combat_music_timer > 0.0 else "ambient"
+		audio.set_music_state(target_stem)
 
 
 func _input(event: InputEvent) -> void:
@@ -250,7 +270,7 @@ func _on_resume_match() -> void:
 	renderer.visible = true
 	hud.visible = true
 	if audio != null:
-		audio.set_music_state("ambient")
+		audio.set_music_state("combat" if _combat_music_timer > 0.0 else "ambient")
 
 
 func _on_exit_game() -> void:
@@ -370,6 +390,8 @@ func _start_active_map() -> void:
 	command_bus.reset()
 	stats.reset(player_f, enemy_f)
 	audio.reset_session()
+	_combat_music_timer = 0.0
+	_music_poll_accum = 0.0
 	hud.set_economy(resources, production)
 	camera.set_bounds_from_world(world.get_world_iso_bounds(), 0.0)
 	fog.setup(world.width, world.height)
@@ -661,12 +683,16 @@ func _on_unit_destroyed(uid: int, pos: Vector2, faction: String, category: Strin
 			"explosion_veh" if (category == "vehicle" or category == "air") else "explosion_inf",
 			0.08
 		)
-	var scale: float = 1.15 if category == "vehicle" else 0.55
+	var scale: float = 1.15 if (category == "vehicle" or category == "naval") else 0.55
 	effects.spawn_explosion(pos, scale)
+	_combat_music_timer = 14.0
 	if category == "vehicle":
 		effects.spawn_crater(pos, 0.9)
 		if camera != null:
 			camera.add_shake(7.0, 0.20)
+	elif category == "naval":
+		if camera != null:
+			camera.add_shake(8.5, 0.24)
 	elif category == "air":
 		if camera != null:
 			camera.add_shake(6.0, 0.18)
@@ -708,6 +734,7 @@ func _on_building_destroyed(_bid: int, pos: Vector2, faction: String) -> void:
 			audio.queue_eva("base_under_attack")
 	effects.spawn_explosion(pos, 1.9)
 	effects.spawn_crater(pos, 1.65)
+	_combat_music_timer = 14.0
 	if camera != null:
 		camera.add_shake(14.0, 0.36)
 
@@ -828,6 +855,8 @@ func _on_load_slot(slot_name: String) -> void:
 		if gm != null:
 			gm.call("set_state", GameManagerScript.GameState.ACTIVE)
 		if audio != null:
+			_combat_music_timer = 0.0
+			_music_poll_accum = 0.0
 			audio.set_music_state("ambient")
 		hud.set_economy(resources, production)
 		var focus_hq: Dictionary = buildings.find_hq_building(Services.player_faction(self))

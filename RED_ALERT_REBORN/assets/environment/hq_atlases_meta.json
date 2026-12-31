@@ -1,0 +1,546 @@
+{
+  "schema_version": "1.0.0",
+  "env_props": {
+    "file": "res://assets/environment/env_props_atlas.png",
+    "size": [
+      1024,
+      768
+    ],
+    "tile": 256,
+    "frames": {
+      "oak_tree": {
+        "rect": [
+          0,
+          0,
+          256,
+          256
+        ],
+        "anchor": [
+          0.5,
+          0.94
+        ],
+        "facing": "none"
+      },
+      "pine_tree": {
+        "rect": [
+          256,
+          0,
+          256,
+          256
+        ],
+        "anchor": [
+          0.5,
+          0.94
+        ],
+        "facing": "none"
+      },
+      "grass_bush": {
+        "rect": [
+          512,
+          0,
+          256,
+          256
+        ],
+        "anchor": [
+          0.5,
+          0.94
+        ],
+        "facing": "none"
+      },
+      "moss_boulder": {
+        "rect": [
+          768,
+          0,
+          256,
+          256
+        ],
+        "anchor": [
+          0.5,
+          0.94
+        ],
+        "facing": "none"
+      },
+      "date_palm": {
+        "rect": [
+          0,
+          256,
+          256,
+          256
+        ],
+        "anchor": [
+          0.5,
+          0.94
+        ],
+        "facing": "none"
+      },
+      "snow_pine": {
+        "rect": [
+          256,
+          256,
+          256,
+          256
+        ],
+        "anchor": [
+          0.5,
+          0.94
+        ],
+        "facing": "none"
+      },
+      "coconut_palm": {
+        "rect": [
+          512,
+          256,
+          256,
+          256
+        ],
+        "anchor": [
+          0.5,
+          0.94
+        ],
+        "facing": "none"
+      },
+      "ice_boulder": {
+        "rect": [
+          768,
+          256,
+          256,
+          256
+        ],
+        "anchor": [
+          0.5,
+          0.94
+        ],
+        "facing": "none"
+      },
+      "street_lamp": {
+        "rect": [
+          0,
+          512,
+          256,
+          256
+        ],
+        "anchor": [
+          0.5,
+          0.94
+        ],
+        "facing": "none"
+      },
+      "cargo_containers": {
+        "rect": [
+          256,
+          512,
+          256,
+          256
+        ],
+        "anchor": [
+          0.5,
+          0.94
+        ],
+        "facing": "none"
+      },
+      "barricade_sandbags": {
+        "rect": [
+          512,
+          512,
+          256,
+          256
+        ],
+        "anchor": [
+          0.5,
+          0.94
+        ],
+        "facing": "none"
+      },
+      "concrete_ruin": {
+        "rect": [
+          768,
+          512,
+          256,
+          256
+        ],
+        "anchor": [
+          0.5,
+          0.94
+        ],
+        "facing": "none"
+      }
+    }
+  },
+  "units_hq": {
+    "file": "res://assets/environment/units_hq_atlas.png",
+    "size": [
+      1024,
+      768
+    ],
+    "tile": 256,
+    "frames": {
+      "vanguard_mbt": {
+        "rect": [
+          0,
+          0,
+          256,
+          256
+        ],
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "facing": "SW"
+      },
+      "titan_twin": {
+        "rect": [
+          256,
+          0,
+          256,
+          256
+        ],
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "facing": "SW"
+      },
+      "harvester_hq": {
+        "rect": [
+          512,
+          0,
+          256,
+          256
+        ],
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "facing": "SW"
+      },
+      "mcv_hq": {
+        "rect": [
+          768,
+          0,
+          256,
+          256
+        ],
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "facing": "SW"
+      },
+      "trooper_aegis": {
+        "rect": [
+          0,
+          256,
+          256,
+          256
+        ],
+        "anchor": [
+          0.5,
+          0.94
+        ],
+        "facing": "SE"
+      },
+      "shock_pact": {
+        "rect": [
+          256,
+          256,
+          256,
+          256
+        ],
+        "anchor": [
+          0.5,
+          0.94
+        ],
+        "facing": "SE"
+      },
+      "strike_jet_hq": {
+        "rect": [
+          512,
+          256,
+          256,
+          256
+        ],
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "facing": "SE"
+      },
+      "gunship_hq": {
+        "rect": [
+          768,
+          256,
+          256,
+          256
+        ],
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "facing": "SE"
+      },
+      "destroyer_hq": {
+        "rect": [
+          0,
+          512,
+          256,
+          256
+        ],
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "facing": "SW"
+      },
+      "dreadnought_hq": {
+        "rect": [
+          256,
+          512,
+          256,
+          256
+        ],
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "facing": "SW"
+      },
+      "sub_hq": {
+        "rect": [
+          512,
+          512,
+          256,
+          256
+        ],
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "facing": "SW"
+      },
+      "lander_hq": {
+        "rect": [
+          768,
+          512,
+          256,
+          256
+        ],
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "facing": "SW"
+      }
+    }
+  },
+  "units_special": {
+    "file": "res://assets/environment/units_special_atlas.png",
+    "size": [
+      1024,
+      768
+    ],
+    "tile": 256,
+    "frames": {
+      "warhound_hq": {
+        "rect": [
+          0,
+          0,
+          256,
+          256
+        ],
+        "anchor": [
+          0.5,
+          0.94
+        ],
+        "facing": "SE"
+      },
+      "engineer_hq": {
+        "rect": [
+          256,
+          0,
+          256,
+          256
+        ],
+        "anchor": [
+          0.5,
+          0.94
+        ],
+        "facing": "SE"
+      },
+      "rocket_hq": {
+        "rect": [
+          512,
+          0,
+          256,
+          256
+        ],
+        "anchor": [
+          0.5,
+          0.94
+        ],
+        "facing": "SE"
+      },
+      "medic_hq": {
+        "rect": [
+          768,
+          0,
+          256,
+          256
+        ],
+        "anchor": [
+          0.5,
+          0.94
+        ],
+        "facing": "SE"
+      },
+      "carrier_hq": {
+        "rect": [
+          0,
+          256,
+          256,
+          256
+        ],
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "facing": "SW"
+      },
+      "mig_iron_hq": {
+        "rect": [
+          256,
+          256,
+          256,
+          256
+        ],
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "facing": "NE"
+      },
+      "bomber_hq": {
+        "rect": [
+          512,
+          256,
+          256,
+          256
+        ],
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "facing": "SW"
+      },
+      "corvette_hq": {
+        "rect": [
+          768,
+          256,
+          256,
+          256
+        ],
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "facing": "SW"
+      },
+      "prism_hq": {
+        "rect": [
+          0,
+          512,
+          256,
+          256
+        ],
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "facing": "SW"
+      },
+      "mlrs_hq": {
+        "rect": [
+          256,
+          512,
+          256,
+          256
+        ],
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "facing": "SW"
+      },
+      "aa_flak_hq": {
+        "rect": [
+          512,
+          512,
+          256,
+          256
+        ],
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "facing": "SW"
+      },
+      "ifv_scout_hq": {
+        "rect": [
+          768,
+          512,
+          256,
+          256
+        ],
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "facing": "SW"
+      }
+    }
+  },
+  "biome_diamonds": {
+    "file": "res://assets/environment/biome_diamonds.png",
+    "size": [
+      768,
+      64
+    ],
+    "tiles": {
+      "desert_a": [
+        0,
+        0,
+        128,
+        64
+      ],
+      "desert_b": [
+        128,
+        0,
+        128,
+        64
+      ],
+      "snow_a": [
+        256,
+        0,
+        128,
+        64
+      ],
+      "snow_b": [
+        384,
+        0,
+        128,
+        64
+      ],
+      "urban_a": [
+        512,
+        0,
+        128,
+        64
+      ],
+      "urban_b": [
+        640,
+        0,
+        128,
+        64
+      ]
+    }
+  }
+}

@@ -91,6 +91,7 @@ var _terrain_node: Node2D = null
 
 func _ready() -> void:
 	_load_sprite_atlases()
+	EnvironmentPainter.ensure_loaded()
 	_init_terrain_layer()
 	_init_water_shader_overlay()
 	_init_fog_shader_overlay()
@@ -325,6 +326,7 @@ func _draw() -> void:
 		_draw_terrain_on(self, cull_rect)
 	if _current_lod != LodBand.OVERVIEW:
 		_draw_craters(cull_rect)
+		EnvironmentPainter.draw_tread_marks(self, world, cull_rect, _time)
 		if _current_lod == LodBand.FULL:
 			_draw_death_decals(cull_rect)
 		_draw_environmental_props(cull_rect)
@@ -336,6 +338,7 @@ func _draw() -> void:
 	if _current_lod != LodBand.OVERVIEW:
 		_draw_projectiles()
 		_draw_effects()
+		EnvironmentPainter.draw_atmosphere(self, world, cull_rect, _time)
 	_draw_fog_overlay(cull_rect)
 	if _placement_node != null:
 		_placement_node.queue_redraw()
@@ -396,39 +399,75 @@ func _sync_biome_state() -> void:
 	var b_id: String = biome_mgr.set_active_biome(world.map_biome)
 	atlas_mgr.set_active_biome(b_id)
 	biome_mgr.ensure_props_for_world(world)
+	_apply_ocean_biome_palette(b_id)
 	if weather_overlay != null:
 		weather_overlay.apply_weather_config(biome_mgr.get_weather_kind(), biome_mgr.get_weather_config())
 
 
+func _apply_ocean_biome_palette(biome_id: String) -> void:
+	if _water_mat == null:
+		return
+	var deep := Color(0.03, 0.16, 0.34, 0.42)
+	var mid := Color(0.06, 0.30, 0.50, 0.34)
+	var shallow := Color(0.14, 0.56, 0.72, 0.26)
+	var foam := Color(0.84, 0.96, 1.0, 0.52)
+	var glint := Color(1.0, 0.96, 0.84, 0.36)
+	var speed: float = 1.25
+	match biome_id:
+		"desert":
+			deep = Color(0.02, 0.22, 0.38, 0.44)
+			mid = Color(0.05, 0.42, 0.56, 0.36)
+			shallow = Color(0.16, 0.68, 0.76, 0.28)
+			glint = Color(1.0, 0.92, 0.68, 0.48)
+			speed = 1.05
+		"snow":
+			deep = Color(0.03, 0.12, 0.26, 0.46)
+			mid = Color(0.08, 0.24, 0.40, 0.38)
+			shallow = Color(0.32, 0.56, 0.72, 0.30)
+			foam = Color(0.92, 0.97, 1.0, 0.64)
+			glint = Color(0.86, 0.95, 1.0, 0.42)
+			speed = 1.48
+		"urban":
+			deep = Color(0.04, 0.13, 0.24, 0.46)
+			mid = Color(0.09, 0.24, 0.36, 0.36)
+			shallow = Color(0.18, 0.40, 0.52, 0.28)
+			glint = Color(0.90, 0.94, 1.0, 0.38)
+			speed = 1.15
+		"archipelago", "tropical":
+			deep = Color(0.02, 0.18, 0.38, 0.42)
+			mid = Color(0.04, 0.36, 0.58, 0.35)
+			shallow = Color(0.12, 0.66, 0.78, 0.28)
+			speed = 1.32
+	_water_mat.set_shader_parameter("deep_color", deep)
+	_water_mat.set_shader_parameter("mid_color", mid)
+	_water_mat.set_shader_parameter("shallow_color", shallow)
+	_water_mat.set_shader_parameter("foam_color", foam)
+	_water_mat.set_shader_parameter("glint_color", glint)
+	_water_mat.set_shader_parameter("wave_speed", speed)
+
+
+func _query_visible_props(cull_rect: Rect2) -> Array:
+	var c0: Vector2 = world.iso_to_grid(cull_rect.position)
+	var c1: Vector2 = world.iso_to_grid(Vector2(cull_rect.end.x, cull_rect.position.y))
+	var c2: Vector2 = world.iso_to_grid(cull_rect.end)
+	var c3: Vector2 = world.iso_to_grid(Vector2(cull_rect.position.x, cull_rect.end.y))
+	var min_cx: int = int(floor(minf(minf(c0.x, c1.x), minf(c2.x, c3.x)))) - 4
+	var max_cx: int = int(ceil(maxf(maxf(c0.x, c1.x), maxf(c2.x, c3.x)))) + 4
+	var min_cy: int = int(floor(minf(minf(c0.y, c1.y), minf(c2.y, c3.y)))) - 4
+	var max_cy: int = int(ceil(maxf(maxf(c0.y, c1.y), maxf(c2.y, c3.y)))) + 4
+	return biome_mgr.query_props_in_bounds(min_cx, min_cy, max_cx, max_cy)
+
+
 func _draw_environmental_props(cull_rect: Rect2) -> void:
-	var props: Array[Dictionary] = biome_mgr.get_props()
+	var props: Array = _query_visible_props(cull_rect)
 	if props.is_empty():
 		return
 	for pr in props:
-		if not bool(pr["alive"]):
+		if not bool(pr["alive"]) or not bool(pr.get("ground_flora", false)):
 			continue
 		var p_iso: Vector2 = world.grid_to_iso(pr["pos"])
-		if not cull_rect.has_point(p_iso):
-			continue
-		var rad: float = float(pr["radius"]) * float(pr["scale"])
-		var col: Color = pr["color"]
-		var kind: String = str(pr["kind"])
-		# Grounded shadow
-		draw_set_transform(p_iso + Vector2(3.0, 4.0), 0.0, Vector2(1.0, 0.5))
-		draw_circle(Vector2.ZERO, rad * 0.85, Color(0.03, 0.04, 0.05, 0.30))
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		if kind.find("rock") != -1 or kind.find("boulder") != -1 or kind.find("ruin") != -1:
-			draw_circle(p_iso + Vector2(0.0, -rad * 0.35), rad * 0.72, col.darkened(0.18))
-			draw_circle(p_iso + Vector2(-rad * 0.16, -rad * 0.45), rad * 0.50, col.lightened(0.12))
-		elif kind.find("crate") != -1:
-			draw_rect(Rect2(p_iso.x - rad * 0.65, p_iso.y - rad * 0.9, rad * 1.3, rad * 0.9), col)
-		else:
-			draw_rect(Rect2(p_iso.x - 2.5, p_iso.y - rad * 0.9, 5.0, rad * 0.9), Color(0.32, 0.24, 0.16))
-			draw_circle(p_iso + Vector2(0.0, -rad * 1.05), rad * 0.82, col.darkened(0.12))
-			draw_circle(p_iso + Vector2(-rad * 0.18, -rad * 1.22), rad * 0.55, col.lightened(0.18))
-		if bool(pr.get("burning", false)):
-			var fp: float = 0.55 + 0.45 * sin(_time * 16.0)
-			draw_circle(p_iso + Vector2(0.0, -rad * 1.15), rad * 0.55 + fp * 3.0, Color(1.0, 0.42, 0.08, 0.52))
+		if cull_rect.has_point(p_iso):
+			EnvironmentPainter.draw_prop(self, pr, p_iso, _time)
 
 
 func _get_world_cull_rect() -> Rect2:
@@ -588,7 +627,15 @@ func _draw_terrain_on(canvas: CanvasItem, cull_rect: Rect2) -> void:
 
 					var dst := Rect2(center.x - hw, center.y - hh, hw * 2.0, hh * 2.0)
 					var tile_tint: Color = biome_mgr.get_terrain_tint(t, false)
-					canvas.draw_texture_rect_region(_tex_terrain, dst, src_r, tile_tint)
+					var used_biome_dia: bool = false
+					if t == WorldManager.TerrainType.GRASS or (
+						t == WorldManager.TerrainType.DIRT and biome_mgr.active_biome == "desert"
+					):
+						used_biome_dia = EnvironmentPainter.draw_biome_ground_tile(
+							canvas, biome_mgr.active_biome, dst, vseed
+						)
+					if not used_biome_dia:
+						canvas.draw_texture_rect_region(_tex_terrain, dst, src_r, tile_tint)
 
 					# Directional sandy bank & foam shorelines on water cells touching land
 					if t == WorldManager.TerrainType.WATER:
@@ -817,11 +864,22 @@ func _draw_sorted_entities(cull_rect: Rect2) -> void:
 					_air_items.append({"depth": up.x + up.y + float(u.get("altitude", 0.0)) * 0.5, "data": u})
 			elif cull_rect.has_point(world.grid_to_iso(up)):
 				_draw_items.append({"depth": up.x + up.y, "kind": "unit", "data": u})
+	if _current_lod != LodBand.OVERVIEW:
+		for pr in _query_visible_props(cull_rect):
+			if not bool(pr["alive"]) or bool(pr.get("ground_flora", false)):
+				continue
+			var pp: Vector2 = pr["pos"]
+			var pp_iso: Vector2 = world.grid_to_iso(pp)
+			if cull_rect.has_point(pp_iso):
+				_draw_items.append({"depth": pp.x + pp.y, "kind": "prop", "data": pr, "iso": pp_iso})
 	_draw_items.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["depth"]) < float(b["depth"]))
 	_last_drawn_entities = _draw_items.size() + _air_items.size()
 	for item in _draw_items:
-		if str(item["kind"]) == "building":
+		var ik: String = str(item["kind"])
+		if ik == "building":
 			_draw_building(item["data"])
+		elif ik == "prop":
+			EnvironmentPainter.draw_prop(self, item["data"], item["iso"], _time)
 		else:
 			_draw_unit(item["data"])
 
@@ -861,61 +919,74 @@ func _draw_air_unit(u: Dictionary) -> void:
 		draw_set_transform(air_p, 0.0, Vector2(1.0, 0.5))
 		draw_arc(Vector2.ZERO, 28.0, 0.0, TAU, 24, Color(0.30, 0.94, 0.52, 0.92), 2.2)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	if _tex_naval_air != null:
-		var u_fac_air: String = str(u.get("faction", ""))
+	var air_tid: String = str(u.get("type_id", ""))
+	if _tex_naval_air != null or EnvironmentPainter.has_units_atlas():
 		var gm_air: Node = Services.game_manager(self)
-		var base_f_air: String = (
-			str(gm_air.call("get_base_faction", u_fac_air))
-			if gm_air != null and gm_air.has_method("get_base_faction")
-			else u_fac_air
-		)
+		var u_fac_air: String = str(u.get("faction", ""))
+		var base_f_air: String = str(gm_air.call("get_base_faction", u_fac_air)) if gm_air != null and gm_air.has_method("get_base_faction") else u_fac_air
 		var is_aegis_air: bool = base_f_air == "aegis_alliance"
-		var a_tint := Color(1.55, 1.55, 1.55, 1.0) if flash else (Color(0.88, 0.96, 1.08, 1.0) if is_aegis_air else Color(1.06, 0.88, 0.86, 1.0))
 		var hp_air: float = clampf(float(u["hp"]) / maxf(1.0, float(u["max_hp"])), 0.0, 1.0)
+		var a_tint := Color(1.55, 1.55, 1.55, 1.0) if flash else (Color(0.94, 0.98, 1.06, 1.0) if is_aegis_air else Color(1.06, 0.92, 0.90, 1.0))
 		if not flash and hp_air <= 0.35:
 			a_tint = a_tint * Color(0.75, 0.65, 0.62, 1.0)
-		var flip_air: bool = fwd.x < 0.0
+		var hq_air_key: String = EnvironmentPainter.resolve_air_sprite(mode, air_tid, is_aegis_air)
+		var air_facing: String = EnvironmentPainter.get_frame_facing(hq_air_key) if not hq_air_key.is_empty() else "SE"
+		var flip_air: bool = (fwd.x > 0.0) if air_facing == "SW" else (fwd.x < 0.0)
 		var local_air_ang: float = atan2(fwd.y, absf(fwd.x))
 		var sx_sign: float = -1.0 if flip_air else 1.0
-		var base_air_tilt: float = (local_air_ang - 0.464) * sx_sign
+		var native_air_ang: float = -0.464 if air_facing == "NE" else 0.464
+		var base_air_tilt: float = (local_air_ang - native_air_ang) * sx_sign
+		if air_facing == "SW":
+			base_air_tilt = (native_air_ang - local_air_ang) * (-1.0 if flip_air else 1.0)
 		if mode == "jet":
-			var jet_sz: float = 92.0 if is_aegis_air else 96.0
-			var jet_tilt: float = clampf(base_air_tilt * 0.78, -0.68, 0.68)
-			_draw_naval_air_sprite(Rect2(0.0, 256.0, 256.0, 256.0), air_p, jet_sz, flip_air, a_tint, jet_tilt)
+			var jet_sz: float = 128.0 if hq_air_key == "bomber_hq" else 108.0
+			var jet_tilt: float = clampf(base_air_tilt * 0.48, -0.42, 0.42)
+			if not EnvironmentPainter.draw_hq_sprite(self, hq_air_key, air_p, jet_sz, flip_air, a_tint, jet_tilt, false):
+				_draw_naval_air_sprite(Rect2(0.0, 256.0, 256.0, 256.0), air_p, jet_sz * 0.9, fwd.x < 0.0, a_tint, jet_tilt)
 			if alt > 0.25:
-				var pulse_ab: float = 3.6 + 1.4 * sin(_time * 32.0)
-				var noz_offsets: Array[Vector2] = [Vector2(-0.255, -0.185), Vector2(-0.315, -0.125)]
-				for noz_lp: Vector2 in noz_offsets:
-					var np: Vector2 = _xform_sprite_pt(air_p, noz_lp * jet_sz, flip_air, jet_tilt)
-					draw_circle(np, pulse_ab, Color(1.0, 0.56, 0.14, 0.88))
-					draw_circle(np, pulse_ab * 0.52, Color(1.0, 0.94, 0.68, 0.92))
+				var pulse_ab: float = 4.2 + 1.8 * sin(_time * 34.0)
+				var noz_dir: Vector2 = -fwd
+				var noz_p: Vector2 = air_p + noz_dir * (jet_sz * 0.26)
+				draw_circle(noz_p, pulse_ab, Color(1.0, 0.56, 0.14, 0.90))
+				draw_circle(noz_p, pulse_ab * 0.52, Color(1.0, 0.94, 0.68, 0.96))
 		elif mode == "airship":
-			var dir_tint: Color = a_tint * (Color(0.85, 0.95, 1.12, 1.0) if is_aegis_air else Color.WHITE)
-			var dir_tilt: float = clampf((local_air_ang - 0.52) * sx_sign * 0.42, -0.26, 0.26)
-			_draw_naval_air_sprite(Rect2(512.0, 256.0, 256.0, 256.0), air_p, 134.0, flip_air, dir_tint, dir_tilt)
+			var dir_tint: Color = a_tint * (Color(0.92, 0.97, 1.08, 1.0) if is_aegis_air else Color.WHITE)
+			var dir_tilt: float = clampf(base_air_tilt * 0.34, -0.26, 0.26)
+			if not hq_air_key.is_empty() and EnvironmentPainter.draw_hq_sprite(
+				self, hq_air_key, air_p, 146.0, flip_air, dir_tint, dir_tilt, false
+			):
+				if alt > 0.25:
+					var b_pulse: float = 4.6 + 1.8 * sin(_time * 28.0)
+					var b_noz: Vector2 = air_p - fwd * 34.0
+					draw_circle(b_noz + right * 9.0, b_pulse, Color(1.0, 0.54, 0.14, 0.85))
+					draw_circle(b_noz - right * 9.0, b_pulse, Color(1.0, 0.54, 0.14, 0.85))
+			else:
+				_draw_naval_air_sprite(Rect2(512.0, 256.0, 256.0, 256.0), air_p, 134.0, fwd.x < 0.0, dir_tint, dir_tilt)
 		elif mode == "transport_heli":
 			var th_sz: float = 114.0
-			var th_tilt: float = clampf(base_air_tilt * 0.52, -0.38, 0.38)
-			_draw_naval_air_sprite(Rect2(768.0, 256.0, 256.0, 256.0), air_p, th_sz, flip_air, a_tint, th_tilt)
+			var th_tilt: float = clampf((local_air_ang - 0.464) * sx_sign * 0.45, -0.34, 0.34)
+			_draw_naval_air_sprite(Rect2(768.0, 256.0, 256.0, 256.0), air_p, th_sz, fwd.x < 0.0, a_tint, th_tilt)
 			if alt > 0.15:
 				var rt_ang: float = _time * 28.0
 				var rt_v1 := Vector2(cos(rt_ang), sin(rt_ang) * 0.42) * 23.0
 				var rt_v2 := Vector2(-sin(rt_ang), cos(rt_ang) * 0.42) * 23.0
-				var h_front: Vector2 = _xform_sprite_pt(air_p, Vector2(0.18, -0.04) * th_sz, flip_air, th_tilt)
-				var h_rear: Vector2 = _xform_sprite_pt(air_p, Vector2(-0.22, -0.27) * th_sz, flip_air, th_tilt)
+				var h_front: Vector2 = _xform_sprite_pt(air_p, Vector2(0.18, -0.04) * th_sz, fwd.x < 0.0, th_tilt)
+				var h_rear: Vector2 = _xform_sprite_pt(air_p, Vector2(-0.22, -0.27) * th_sz, fwd.x < 0.0, th_tilt)
 				draw_line(h_front - rt_v1, h_front + rt_v1, Color(0.90, 0.94, 0.99, 0.36), 1.8)
 				draw_line(h_rear - rt_v2, h_rear + rt_v2, Color(0.90, 0.94, 0.99, 0.34), 1.8)
 		else:
-			var gh_sz: float = 98.0
-			var gh_tilt: float = clampf(base_air_tilt * 0.56, -0.42, 0.42)
-			_draw_naval_air_sprite(Rect2(256.0, 256.0, 256.0, 256.0), air_p, gh_sz, flip_air, a_tint, gh_tilt)
+			var gh_sz: float = 110.0
+			var gh_tilt: float = clampf(base_air_tilt * 0.42, -0.32, 0.32)
+			if not EnvironmentPainter.draw_hq_sprite(self, "gunship_hq", air_p, gh_sz, flip_air, a_tint, gh_tilt, false):
+				_draw_naval_air_sprite(Rect2(256.0, 256.0, 256.0, 256.0), air_p, gh_sz * 0.9, fwd.x < 0.0, a_tint, gh_tilt)
 			if alt > 0.15:
-				var r_ang: float = _time * 28.0
-				var r_vec := Vector2(cos(r_ang), sin(r_ang) * 0.45) * 30.0
-				var r_vec2 := Vector2(-sin(r_ang), cos(r_ang) * 0.45) * 30.0
-				var hub_p: Vector2 = _xform_sprite_pt(air_p, Vector2(0.025, -0.12) * gh_sz, flip_air, gh_tilt)
-				draw_line(hub_p - r_vec, hub_p + r_vec, Color(0.88, 0.92, 0.98, 0.40), 2.2)
-				draw_line(hub_p - r_vec2, hub_p + r_vec2, Color(0.88, 0.92, 0.98, 0.28), 1.8)
+				var r_ang: float = _time * 32.0
+				var r_vec := Vector2(cos(r_ang), sin(r_ang) * 0.44) * 34.0
+				var r_vec2 := Vector2(-sin(r_ang), cos(r_ang) * 0.44) * 34.0
+				var hub_p: Vector2 = _xform_sprite_pt(air_p, Vector2(0.06, -0.17) * gh_sz, flip_air, gh_tilt)
+				draw_line(hub_p - r_vec, hub_p + r_vec, Color(0.90, 0.94, 1.0, 0.46), 2.4)
+				draw_line(hub_p - r_vec2, hub_p + r_vec2, Color(0.90, 0.94, 1.0, 0.32), 2.0)
+		EnvironmentPainter.draw_damage_smoke(self, air_p, hp_air, _time, int(u["id"]))
 	elif mode == "jet":
 		var pts := PackedVector2Array([air_p + fwd * 24.0, air_p - fwd * 8.0 + right * 20.0, air_p - fwd * 17.0 + right * 5.0, air_p - fwd * 17.0 - right * 5.0, air_p - fwd * 8.0 - right * 20.0])
 		draw_colored_polygon(pts, body_col)
@@ -1091,7 +1162,16 @@ func _draw_building(b: Dictionary) -> void:
 			tint = tint * Color(0.68, 0.58, 0.54, 1.0)
 		elif dmg_state == "damaged":
 			tint = tint * Color(0.84, 0.80, 0.76, 1.0)
-	draw_texture_rect_region(b_tex, dst, src_r, tint)
+	if bool(b.get("is_wall", false)):
+		TacticalOverlayPainter.draw_connected_wall(
+			self, world, b, buildings, _get_faction_team_color(str(b["faction"])), tint
+		)
+	elif bool(b.get("is_gate", false)):
+		TacticalOverlayPainter.draw_security_gate(
+			self, world, b, _get_faction_team_color(str(b["faction"])), tint, _time
+		)
+	else:
+		draw_texture_rect_region(b_tex, dst, src_r, tint)
 
 	# Construction unfold scaffold frame while deploying
 	if build_prog < 0.999:
@@ -1118,14 +1198,12 @@ func _draw_building(b: Dictionary) -> void:
 		draw_rect(Rect2(p.x - 10.0, p.y - dh * 0.48, 20.0, 4.0), Color(0.08, 0.08, 0.10, 0.85))
 		draw_rect(Rect2(p.x - 9.0, p.y - dh * 0.48 + 1.0, 18.0 * fill_r, 2.0), g_col)
 
-	# Damage state visual warning overlays (cracks / fire glow)
+	if not bool(b.get("is_wall", false)) and not bool(b.get("is_gate", false)):
+		BuildingAnimator.draw_building_life(self, world, b, dw, dh, b_low_pwr, _time)
+
+	# Damage state animated rising smoke plumes & critical flames
 	if dmg_state != "intact" and _current_lod == LodBand.FULL:
-		var pulse_c: float = 0.55 + 0.45 * sin(_time * 12.0)
-		if dmg_state == "critical":
-			draw_circle(p + Vector2(-10.0, -dh * 0.34), 11.0 + pulse_c * 4.0, Color(1.0, 0.36, 0.08, 0.42))
-			draw_circle(p + Vector2(12.0, -dh * 0.28), 8.0 + pulse_c * 3.0, Color(0.18, 0.14, 0.12, 0.52))
-		else:
-			draw_circle(p + Vector2(8.0, -dh * 0.32), 7.5, Color(0.16, 0.14, 0.12, 0.40))
+		EnvironmentPainter.draw_damage_smoke(self, p + Vector2(0.0, -dh * 0.14), hp_ratio, _time, int(b["id"]))
 
 	var wid: String = str(b.get("weapon_id", ""))
 	if bool(b["selected"]) and not wid.is_empty():
@@ -1238,6 +1316,8 @@ func _draw_unit(u: Dictionary) -> void:
 	var render_kind: String = classify_unit_render_kind(u)
 
 	if selected:
+		if bool(u.get("is_mcv", false)):
+			TacticalOverlayPainter.draw_mcv_deploy_preview(self, world, u, buildings, _time)
 		var rw: float = 42.0
 		if render_kind == "naval_carrier" or render_kind == "naval_dreadnought":
 			rw = 124.0
@@ -1253,6 +1333,8 @@ func _draw_unit(u: Dictionary) -> void:
 			Rect2(p.x - rw * 0.5, p.y - rh * 0.5, rw, rh),
 			Rect2(384.0, 192.0, 128.0, 64.0)
 		)
+
+	ProjectileVfxLayer.draw_unit_ambient_fx(self, u, p, team_col, _time)
 
 	if u_cat == "naval":
 		_draw_naval_unit(u, render_kind, p, team_col, selected, flash, tint)
@@ -1293,68 +1375,38 @@ func _draw_unit(u: Dictionary) -> void:
 			elif is_harv and cargo_r <= 0.05:
 				v_tint = tint * Color(0.92, 0.94, 0.98, 1.0)
 
-		var p6_region := _get_phase6_vehicle_region(str(u.get("type_id", "")))
-		if _tex_vehicles_p6 != null and p6_region.size.x > 0.0:
-			var v6_tid: String = str(u.get("type_id", ""))
-			var v6_sz: float = 132.0
-			if v6_tid == "aegis_mcv" or v6_tid == "iron_mcv":
-				v6_sz = 160.0
-			elif v6_tid == "iron_titan_tank":
-				v6_sz = 156.0
-			elif v6_tid == "aegis_prism_tank":
-				v6_sz = 136.0
-			elif v6_tid == "aegis_artillery" or v6_tid == "iron_artillery":
-				v6_sz = 134.0
-			elif v6_tid == "aegis_lynx" or v6_tid == "iron_jackal":
-				v6_sz = 114.0
+		if (u.get("vel", Vector2.ZERO) as Vector2).length_squared() > 0.12:
+			EnvironmentPainter.record_tread_mark(int(u["id"]), u["pos"], hull_ang, _time)
+		var v_tid: String = str(u.get("type_id", ""))
+		var hq_veh_key: String = EnvironmentPainter.resolve_vehicle_sprite(v_tid, style, is_harv)
+		var hq_veh_sz: float = 128.0
+		if hq_veh_key == "mcv_hq":
+			hq_veh_sz = 160.0
+		elif hq_veh_key == "harvester_hq":
+			hq_veh_sz = 140.0
+		elif hq_veh_key == "titan_twin":
+			hq_veh_sz = 146.0 if v_tid == "iron_titan_tank" else 130.0
+		elif hq_veh_key == "ifv_scout_hq":
+			hq_veh_sz = 114.0
+		elif hq_veh_key == "prism_hq" or hq_veh_key == "mlrs_hq":
+			hq_veh_sz = 136.0
+		var flip_sw: bool = s_iso.x > 0.0
+		var v_ang_sw: float = atan2(s_iso.y, absf(s_iso.x))
+		var tilt_sw: float = clampf((v_ang_sw - 0.464) * 0.34, -0.26, 0.26) * (1.0 if flip_sw else -1.0)
+		var veh_drawn: bool = EnvironmentPainter.draw_hq_sprite(
+			self, hq_veh_key, p + Vector2(0.0, -14.0) + shift_vec * 0.65, hq_veh_sz, flip_sw, v_tint, tilt_sw, false
+		)
+		if not veh_drawn:
+			var p6_region := _get_phase6_vehicle_region(v_tid)
+			if _tex_vehicles_p6 != null and p6_region.size.x > 0.0:
+				_draw_vehicles_p6_sprite(p6_region, p + Vector2(0.0, -14.0) + shift_vec * 0.65, 128.0, s_iso.x < 0.0, v_tint, -tilt_sw)
 			else:
-				v6_sz = 124.0
-			var v6_fac: String = str(u.get("faction", ""))
-			var gm_v6: Node = Services.game_manager(self)
-			var base_f_v6: String = (
-				str(gm_v6.call("get_base_faction", v6_fac))
-				if gm_v6 != null and gm_v6.has_method("get_base_faction")
-				else v6_fac
-			)
-			var is_aegis_v6: bool = base_f_v6 == "aegis_alliance"
-			var v6_tint: Color = v_tint
-			if not flash and v6_tid != "aegis_prism_tank" and v6_tid != "iron_titan_tank":
-				v6_tint = v_tint * (Color(0.90, 0.96, 1.08, 1.0) if is_aegis_v6 else Color(1.08, 0.88, 0.84, 1.0))
-			var flip_v6: bool = s_iso.x < 0.0
-			var v6_ang: float = atan2(s_iso.y, absf(s_iso.x))
-			var tilt_v6: float = clampf((v6_ang - 0.464) * 0.42, -0.34, 0.34) * (-1.0 if flip_v6 else 1.0)
-			_draw_vehicles_p6_sprite(p6_region, p + Vector2(0.0, -14.0) + shift_vec * 0.65, v6_sz, flip_v6, v6_tint, tilt_v6)
-		elif atlas_mgr.has_split_turret(style):
-			var h_dir: int = _angle_to_dir16(hull_ang)
-			var t_dir: int = _angle_to_dir16(t_ang)
-			var h_rect: Rect2 = atlas_mgr.get_hull_rect(style, h_dir)
-			var t_rect: Rect2 = atlas_mgr.get_turret_rect(style, t_dir)
-			var dst_h := Rect2(p.x - draw_sz * 0.5, p.y - draw_sz * 0.56, draw_sz, draw_sz)
-			var dst_t := Rect2(
-				p.x - draw_sz * 0.5 + shift_vec.x,
-				p.y - draw_sz * 0.56 + shift_vec.y,
-				draw_sz,
-				draw_sz
-			)
-			draw_texture_rect_region(tex, dst_h, h_rect, v_tint)
-			draw_texture_rect_region(tex, dst_t, t_rect, v_tint)
-		else:
-			# Align 8-direction vehicle sprites strictly to hull movement facing (no double-barrel overlay)
-			var dir_idx: int = _angle_to_dir8(hull_ang)
-			var col: int = dir_idx % 4
-			var row: int = int(floor(float(dir_idx) / 4.0))
-			var src_r := Rect2(float(col * 256), float(row * 256), 256.0, 256.0)
-			var dst := Rect2(
-				p.x - draw_sz * 0.5 + shift_vec.x * 0.65,
-				p.y - draw_sz * 0.56 + shift_vec.y * 0.65,
-				draw_sz,
-				draw_sz
-			)
-			draw_texture_rect_region(tex, dst, src_r, v_tint)
-
-		if v_hp_r <= 0.25 and _current_lod == LodBand.FULL:
-			var fp_v: float = 0.55 + 0.45 * sin(_time * 16.0)
-			draw_circle(p + Vector2(0.0, -24.0), 7.0 + fp_v * 2.5, Color(1.0, 0.40, 0.10, 0.46))
+				var dir_idx: int = _angle_to_dir8(hull_ang)
+				var src_r := Rect2(float((dir_idx % 4) * 256), float(int(floor(float(dir_idx) / 4.0)) * 256), 256.0, 256.0)
+				draw_texture_rect_region(tex, Rect2(p.x - draw_sz * 0.5 + shift_vec.x * 0.65, p.y - draw_sz * 0.56 + shift_vec.y * 0.65, draw_sz, draw_sz), src_r, v_tint)
+		if hq_veh_key != "mcv_hq" and hq_veh_key != "harvester_hq":
+			EnvironmentPainter.draw_turret_vector(self, p, hull_ang, t_ang, team_col, 24.0)
+		EnvironmentPainter.draw_damage_smoke(self, p, v_hp_r, _time, int(u["id"]))
 
 		var v_rank: int = int(u.get("veterancy", 0))
 		_draw_health_bar(p + Vector2(0.0, -52.0), 42.0, v_hp_r, selected)
@@ -1372,30 +1424,41 @@ func _draw_unit(u: Dictionary) -> void:
 		if v_rank > 0:
 			_draw_veterancy_badge(p + Vector2(26.0, -50.0), v_rank)
 	else:
-		var dir_i: int = _angle_to_dir8(float(u["turret_angle"]))
+		var inf_ang: float = float(u["turret_angle"])
+		var inf_iso := Vector2(cos(inf_ang) - sin(inf_ang), (cos(inf_ang) + sin(inf_ang)) * 0.5)
 		var is_aegis: bool = style == "infantry_aegis"
 		var is_firing: bool = float(u["recoil"]) > 0.35
 		var is_prone: bool = float(u.get("prone_timer", 0.0)) > 0.0
 		var is_moving: bool = (u.get("vel", Vector2.ZERO) as Vector2).length_squared() > 0.04
-		var row_i: int = (0 if is_aegis else 2) + (1 if is_firing else 0)
-		var walk_bob: float = absf(sin(float(u["walk_phase"]))) * (1.2 if is_prone else (3.4 if is_moving else 0.6))
-		var src_i := Rect2(float(dir_i * 128), float(row_i * 128), 128.0, 128.0)
-		var sz_i: float = 56.0
-		# Grounded contact shadow beneath infantry
-		draw_set_transform(p + Vector2(1.5, 2.5), 0.0, Vector2(1.0, 0.45))
-		draw_circle(Vector2.ZERO, 15.0 if is_prone else 10.5, Color(0.04, 0.05, 0.06, 0.38))
+		var walk_bob: float = absf(sin(float(u["walk_phase"]))) * (1.2 if is_prone else (3.6 if is_moving else 0.6))
+		var sz_i: float = 52.0 if is_aegis else 56.0
+		draw_set_transform(p + Vector2(3.0, 2.5), 0.14, Vector2(1.0, 0.45))
+		draw_circle(Vector2.ZERO, 16.0 if is_prone else 11.5, Color(0.03, 0.05, 0.07, 0.38))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		if is_prone:
-			var dst_p := Rect2(p.x - sz_i * 0.52, p.y - sz_i * 0.52 - walk_bob, sz_i * 1.04, sz_i * 0.62)
-			draw_texture_rect_region(_tex_infantry, dst_p, src_i, tint)
-		else:
-			var stride_tilt: float = sin(float(u["walk_phase"])) * 0.06 if is_moving else 0.0
-			draw_set_transform(p, stride_tilt, Vector2.ONE)
-			var dst_i := Rect2(-sz_i * 0.5, -sz_i * 0.90 - walk_bob, sz_i, sz_i)
-			draw_texture_rect_region(_tex_infantry, dst_i, src_i, tint)
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		var inf_flip: bool = inf_iso.x < 0.0
+		var inf_key: String = EnvironmentPainter.resolve_infantry_sprite(str(u.get("type_id", "")), style)
+		var inf_sz_adj: float = 48.0 if inf_key == "warhound_hq" else (sz_i + (2.0 if inf_key == "rocket_hq" else 0.0))
+		var stride_tilt: float = sin(float(u["walk_phase"])) * 0.06 if is_moving else 0.0
+		var hq_inf_ok: bool = EnvironmentPainter.draw_hq_sprite(
+			self,
+			inf_key,
+			p + Vector2(0.0, -walk_bob + (8.0 if is_prone else 0.0)),
+			inf_sz_adj * (0.86 if is_prone else 1.0),
+			inf_flip,
+			tint,
+			stride_tilt,
+			true
+		)
+		if not hq_inf_ok:
+			var dir_i: int = _angle_to_dir8(inf_ang)
+			var row_i: int = (0 if is_aegis else 2) + (1 if is_firing else 0)
+			var src_i := Rect2(float(dir_i * 128), float(row_i * 128), 128.0, 128.0)
+			draw_texture_rect_region(_tex_infantry, Rect2(p.x - 28.0, p.y - 50.0 - walk_bob, 56.0, 56.0), src_i, tint)
+		if is_firing:
+			var mz_x: float = -18.0 if inf_flip else 18.0
+			draw_circle(p + Vector2(mz_x, -26.0 - walk_bob), 5.0, Color(1.0, 0.88, 0.38, 0.92))
 		var inf_rank: int = int(u.get("veterancy", 0))
-		var bar_y: float = -36.0 if is_prone else -54.0
+		var bar_y: float = -36.0 if is_prone else -56.0
 		_draw_health_bar(p + Vector2(0.0, bar_y), 22.0, float(u["hp"]) / float(u["max_hp"]), selected)
 		draw_circle(p + Vector2(-15.0, bar_y + 2.0), 2.8, team_col)
 		if inf_rank > 0:
@@ -1550,36 +1613,34 @@ func _draw_naval_unit(
 		)
 		var is_aegis_n: bool = base_f_n == "aegis_alliance"
 		var n_region := Rect2(0.0, 0.0, 256.0, 256.0) if is_aegis_n else Rect2(256.0, 0.0, 256.0, 256.0)
-		var n_sz: float = 114.0
-		if render_kind == "naval_sub":
-			n_region = Rect2(512.0, 0.0, 256.0, 256.0)
-			n_sz = 96.0
-		elif render_kind == "naval_carrier":
-			n_region = Rect2(0.0, 0.0, 256.0, 256.0)
-			n_sz = 158.0
-		elif render_kind == "naval_dreadnought":
-			n_region = Rect2(256.0, 0.0, 256.0, 256.0)
-			n_sz = 156.0
-		elif render_kind == "naval_destroyer" or render_kind == "naval_aa":
-			n_sz = 118.0
-		elif render_kind == "naval_lander":
-			n_region = Rect2(768.0, 0.0, 256.0, 256.0)
+		var hq_nav_key: String = EnvironmentPainter.resolve_naval_sprite(render_kind, str(u.get("type_id", "")))
+		var n_sz: float = 128.0
+		if hq_nav_key == "sub_hq":
 			n_sz = 112.0
-		else:
-			n_sz = 90.0
+		elif hq_nav_key == "dreadnought_hq":
+			n_sz = 168.0
+		elif hq_nav_key == "carrier_hq":
+			n_sz = 178.0
+		elif hq_nav_key == "lander_hq":
+			n_sz = 124.0
+		elif hq_nav_key == "corvette_hq":
+			n_sz = 108.0
 		var n_tint: Color = Color(1.55, 1.55, 1.55, alpha_m) if flash else Color(1.0, 1.0, 1.0, alpha_m)
 		if not flash:
-			if render_kind == "naval_lander":
-				n_tint = Color(0.90, 0.96, 1.06, alpha_m) if is_aegis_n else Color(1.06, 0.90, 0.86, alpha_m)
-			elif hp_r <= 0.25:
+			if hp_r <= 0.25:
 				n_tint = n_tint * Color(0.68, 0.58, 0.56, 1.0)
 			elif hp_r <= 0.50:
 				n_tint = n_tint * Color(0.84, 0.80, 0.78, 1.0)
-		var flip_n: bool = f_iso.x < 0.0
+		var bob_n: float = sin(_time * 2.2 + float(int(u["id"])) * 0.9) * 2.0
+		var flip_n_sw: bool = f_iso.x > 0.0
 		var n_ang: float = atan2(f_iso.y, absf(f_iso.x))
-		var tilt_n: float = clampf((n_ang - 0.56) * 0.48, -0.40, 0.40) * (-1.0 if flip_n else 1.0)
-		var sprite_n_pos: Vector2 = body_p + Vector2(0.0, -8.0)
-		_draw_naval_air_sprite(n_region, sprite_n_pos, n_sz, flip_n, n_tint, tilt_n)
+		var tilt_n: float = clampf((n_ang - 0.50) * 0.36, -0.28, 0.28) * (1.0 if flip_n_sw else -1.0)
+		var sprite_n_pos: Vector2 = body_p + Vector2(0.0, -8.0 + bob_n)
+		var flip_n: bool = f_iso.x < 0.0
+		if not EnvironmentPainter.draw_hq_sprite(
+			self, hq_nav_key, sprite_n_pos, n_sz, flip_n_sw, n_tint, tilt_n, false
+		):
+			_draw_naval_air_sprite(n_region, sprite_n_pos, n_sz * 0.92, flip_n, n_tint, -tilt_n)
 		if render_kind == "naval_sub" and bool(u.get("stealthed", false)):
 			draw_set_transform(p + Vector2(0.0, 1.0), 0.0, Vector2(1.0, 0.5))
 			draw_arc(Vector2.ZERO, 24.0, 0.0, TAU, 16, Color(0.32, 0.90, 1.0, 0.35 + 0.15 * sin(_time * 4.5)), 1.4)
@@ -1589,9 +1650,7 @@ func _draw_naval_unit(
 			for pi in range(pass_list_s.size()):
 				var lp_s := Vector2((0.12 - float(pi) * 0.06) * n_sz, -0.02 * n_sz)
 				draw_circle(_xform_sprite_pt(sprite_n_pos, lp_s, flip_n, tilt_n), 3.0, Color(0.98, 0.88, 0.28, 0.95))
-		if hp_r <= 0.25 and _current_lod == LodBand.FULL:
-			var fp_ns: float = 0.55 + 0.45 * sin(_time * 16.0)
-			draw_circle(body_p + Vector2(0.0, -16.0), 6.5 + fp_ns * 2.5, Color(1.0, 0.40, 0.10, 0.46))
+		EnvironmentPainter.draw_damage_smoke(self, body_p, hp_r, _time, int(u["id"]))
 		var n_rank_s: int = int(u.get("veterancy", 0))
 		var bar_w_s: float = 52.0 if (render_kind == "naval_carrier" or render_kind == "naval_dreadnought") else 40.0
 		_draw_health_bar(p + Vector2(0.0, bar_y), bar_w_s, hp_r, selected)
@@ -1783,22 +1842,29 @@ func _draw_placement_ghost_on(target: CanvasItem) -> void:
 	var fp: Vector2i = selection.placement_footprint
 	var all_ok: bool = selection.placement_valid
 
-	# Highlight base build radius around friendly buildings
+	# Highlight base build radius around friendly buildings (expanded for naval docks)
 	var player_f: String = Services.player_faction(self)
+	var p_reg: Node = Services.data_registry(self)
+	var p_def: Dictionary = p_reg.call("get_building", selection.placement_type_id) if p_reg != null else {}
+	var is_water_b: bool = str(p_def.get("placement_domain", "land")) == "water"
 	if buildings != null:
 		for b in buildings.get_all_buildings():
 			if not b["alive"] or str(b["faction"]) != player_f:
 				continue
 			var bp: Vector2 = world.grid_to_iso(b["pos"])
-			var rad_px: float = float(b["build_radius"]) * 64.0
+			var eff_rad: float = maxf(float(b["build_radius"]), 20.0) if is_water_b else float(b["build_radius"])
+			var rad_px: float = eff_rad * 64.0
+			var arc_col := Color(0.18, 0.88, 1.0, 0.36) if is_water_b else Color(0.35, 0.85, 1.0, 0.28)
 			target.draw_set_transform(bp, 0.0, Vector2(1.0, 0.5))
-			target.draw_arc(Vector2.ZERO, rad_px, 0.0, TAU, 36, Color(0.35, 0.85, 1.0, 0.28), 2.0)
+			target.draw_arc(Vector2.ZERO, rad_px, 0.0, TAU, 40, arc_col, 2.0)
 			target.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
-	var p_reg: Node = Services.data_registry(self)
-	var p_def: Dictionary = p_reg.call("get_building", selection.placement_type_id) if p_reg != null else {}
-	var is_water_b: bool = str(p_def.get("placement_domain", "land")) == "water"
-	var min_w_depth: int = int(p_def.get("min_water_depth", 2))
+	if selection.placement_drag_active and not selection.placement_drag_cells.is_empty():
+		TacticalOverlayPainter.draw_wall_drag_preview(
+			target, world, selection.placement_drag_cells, buildings, p_def, player_f,
+			_tex_terrain, r_ok, r_bad, _time
+		)
+		return
 	for dy in range(fp.y):
 		for dx in range(fp.x):
 			var tx: int = orig.x + dx
@@ -1807,7 +1873,7 @@ func _draw_placement_ghost_on(target: CanvasItem) -> void:
 			var center: Vector2 = world.grid_to_iso(Vector2(float(tx), float(ty)), z)
 			var dst := Rect2(center.x - hw, center.y - hh, hw * 2.0, hh * 2.0)
 			var cell_ok: bool = (
-				world.is_water_placement_valid(Vector2i(tx, ty), Vector2i.ONE, min_w_depth)
+				world.is_water_placement_valid(Vector2i(tx, ty), Vector2i.ONE, 1)
 				if is_water_b
 				else world.is_cell_buildable(tx, ty)
 			)
@@ -1837,49 +1903,7 @@ func _draw_veterancy_badge(pos: Vector2, rank: int) -> void:
 
 
 func _draw_projectiles() -> void:
-	if projectiles == null:
-		return
-	for p in projectiles.get_pool():
-		if not bool(p["active"]):
-			continue
-		var z_h: float = float(p.get("z_height", 0.0))
-		var ground_iso: Vector2 = world.grid_to_iso(p["pos"])
-		var iso_p: Vector2 = ground_iso + Vector2(0.0, -18.0 - z_h * 34.0)
-		var iso_start: Vector2 = world.grid_to_iso(p["start_pos"]) + Vector2(0.0, -18.0)
-		var dir: Vector2 = (iso_p - iso_start).normalized()
-		var col: Color = p["color"]
-		var ptype: String = str(p["projectile_type"])
-		if z_h > 0.05:
-			draw_circle(ground_iso + Vector2(0.0, -4.0), 4.0, Color(0.04, 0.04, 0.06, 0.35))
-		if ptype == "arc_lance" or ptype == "chain_beam":
-			var glow_col := Color(col.r, col.g, col.b, 0.52)
-			draw_line(iso_start, iso_p, glow_col, 6.4 if ptype == "chain_beam" else 6.0)
-			draw_line(iso_start, iso_p, Color(0.88, 0.98, 1.0, 0.96), 2.6 if ptype == "chain_beam" else 2.4)
-			var mid: Vector2 = (iso_start + iso_p) * 0.5
-			var perp := Vector2(-dir.y, dir.x) * (sin(_time * 48.0) * 6.0)
-			draw_line(iso_start, mid + perp, col, 1.8)
-			draw_line(mid + perp, iso_p, col, 1.8)
-			draw_circle(iso_p, 4.8, Color.WHITE)
-		elif ptype == "heal_beam":
-			draw_line(iso_start, iso_p, Color(col.r, col.g, col.b, 0.48), 5.0)
-			draw_line(iso_start, iso_p, Color(0.82, 1.0, 0.90, 0.92), 2.0)
-			draw_circle(iso_p, 3.6, col)
-		elif ptype == "rail_bolt":
-			draw_line(iso_p - dir * 20.0, iso_p + dir * 4.0, col, 3.2)
-			draw_circle(iso_p, 3.0, Color.WHITE)
-		elif ptype == "missile":
-			draw_line(iso_p - dir * 16.0, iso_p, Color(0.92, 0.92, 0.95, 0.55), 3.0)
-			draw_circle(iso_p - dir * 3.0, 3.2, Color(1.0, 0.62, 0.16))
-			draw_circle(iso_p, 2.4, col)
-		elif ptype == "torpedo":
-			draw_line(iso_p - dir * 14.0, iso_p, Color(0.32, 0.92, 1.0, 0.85), 3.0)
-			draw_circle(iso_p, 2.6, Color.WHITE)
-		elif ptype == "tracer":
-			draw_line(iso_p - dir * 11.0, iso_p, col, 2.2)
-		else:
-			var rad: float = 5.2 if z_h > 0.25 else 4.2
-			draw_circle(iso_p, rad, Color(0.18, 0.14, 0.12))
-			draw_circle(iso_p - dir * 4.0, rad * 0.72, col)
+	ProjectileVfxLayer.draw_projectiles(self, world, projectiles, _time)
 
 
 func _draw_effects() -> void:
@@ -1902,38 +1926,36 @@ func _draw_effects() -> void:
 			col.a = 1.0 - t
 			draw_circle(p, lerpf(8.0, 1.0, t) * s, col)
 		elif kind == "explosion":
-			var frame_idx: int = clampi(int(floor(t * 15.0)), 0, 15)
-			var fcol: int = frame_idx % 4
-			var frow: int = int(floor(float(frame_idx) / 4.0))
 			var sz: float = 138.0 * s
-			var src_e := Rect2(float(fcol * 128), float(frow * 128), 128.0, 128.0)
-			var dst_e := Rect2(p.x - sz * 0.5, p.y - sz * 0.60, sz, sz)
-			draw_texture_rect_region(_tex_explosion, dst_e, src_e)
+			if _tex_explosion != null:
+				var frame_idx: int = clampi(int(floor(t * 15.0)), 0, 15)
+				var src_e := Rect2(float((frame_idx % 4) * 128), float(int(floor(float(frame_idx) / 4.0)) * 128), 128.0, 128.0)
+				draw_texture_rect_region(_tex_explosion, Rect2(p.x - sz * 0.5, p.y - sz * 0.60, sz, sz), src_e)
+			else:
+				draw_circle(p, lerpf(12.0, 44.0, t) * s, Color(1.0, 0.56, 0.16, (1.0 - t) * 0.85))
 		elif kind == "shockwave":
 			col.a = maxf(0.0, 1.0 - t)
 			draw_set_transform(p + Vector2(0.0, 14.0), 0.0, Vector2(1.0, 0.5))
 			draw_arc(Vector2.ZERO, lerpf(10.0, 56.0, t) * s, 0.0, TAU, 28, col, 2.5)
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		elif kind == "smoke":
-			var sframe: int = clampi(9 + int(floor(t * 6.0)), 9, 15)
-			var scol: int = sframe % 4
-			var srow: int = int(floor(float(sframe) / 4.0))
 			var ssz: float = 112.0 * s
 			var rise: float = t * 40.0 * s
-			var src_s := Rect2(float(scol * 128), float(srow * 128), 128.0, 128.0)
-			var dst_s := Rect2(p.x - ssz * 0.5, p.y - ssz * 0.65 - rise, ssz, ssz)
-			var st := Color(1.0, 1.0, 1.0, (1.0 - t) * 0.78)
-			draw_texture_rect_region(_tex_explosion, dst_s, src_s, st)
+			if _tex_explosion != null:
+				var sframe: int = clampi(9 + int(floor(t * 6.0)), 9, 15)
+				var src_s := Rect2(float((sframe % 4) * 128), float(int(floor(float(sframe) / 4.0)) * 128), 128.0, 128.0)
+				draw_texture_rect_region(_tex_explosion, Rect2(p.x - ssz * 0.5, p.y - ssz * 0.65 - rise, ssz, ssz), src_s, Color(1.0, 1.0, 1.0, (1.0 - t) * 0.78))
+			else:
+				draw_circle(p + Vector2(0.0, -rise), lerpf(12.0, 30.0, t) * s, Color(0.24, 0.22, 0.22, (1.0 - t) * 0.45))
 		elif kind == "fire":
-			var fidx: int = clampi(2 + int(floor(t * 6.0)), 2, 8)
-			var f_col: int = fidx % 4
-			var f_row: int = int(floor(float(fidx) / 4.0))
 			var fsz: float = 86.0 * s
 			var frise: float = t * 22.0 * s
-			var src_f := Rect2(float(f_col * 128), float(f_row * 128), 128.0, 128.0)
-			var dst_f := Rect2(p.x - fsz * 0.5, p.y - fsz * 0.68 - frise, fsz, fsz)
-			var ft := Color(1.0, 0.92, 0.78, (1.0 - t * 0.85) * 0.88)
-			draw_texture_rect_region(_tex_explosion, dst_f, src_f, ft)
+			if _tex_explosion != null:
+				var fidx: int = clampi(2 + int(floor(t * 6.0)), 2, 8)
+				var src_f := Rect2(float((fidx % 4) * 128), float(int(floor(float(fidx) / 4.0)) * 128), 128.0, 128.0)
+				draw_texture_rect_region(_tex_explosion, Rect2(p.x - fsz * 0.5, p.y - fsz * 0.68 - frise, fsz, fsz), src_f, Color(1.0, 0.92, 0.78, (1.0 - t * 0.85) * 0.88))
+			else:
+				draw_circle(p + Vector2(0.0, -frise), lerpf(14.0, 6.0, t) * s, Color(1.0, 0.48, 0.12, (1.0 - t) * 0.78))
 		elif kind == "crush_puff":
 			col.a = (1.0 - t) * 0.75
 			draw_set_transform(p + Vector2(0.0, 12.0), 0.0, Vector2(1.0, 0.45))

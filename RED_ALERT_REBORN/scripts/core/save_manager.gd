@@ -110,6 +110,7 @@ static func build_snapshot(
 				"hp": float(b["hp"]),
 				"repairing": bool(b.get("repairing", false)),
 				"gate_open": bool(b.get("gate_open", false)),
+				"gate_axis": str(b.get("gate_axis", "x")),
 				"garrison_faction": str(b.get("garrison_faction", "")),
 				"rally": [rally.x, rally.y],
 			})
@@ -299,6 +300,8 @@ static func apply_snapshot(
 					b["repairing"] = bool(bd.get("repairing", false))
 					if bool(bd.get("gate_open", false)):
 						buildings.set_gate_open(bid, true)
+					if bd.has("gate_axis"):
+						buildings.set_gate_axis(bid, str(bd.get("gate_axis", "x")))
 					var g_fac: String = str(bd.get("garrison_faction", ""))
 					if not g_fac.is_empty():
 						b["garrison_faction"] = g_fac

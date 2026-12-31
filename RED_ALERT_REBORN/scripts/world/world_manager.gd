@@ -78,6 +78,8 @@ var chunk_bounds: Array[Rect2] = []
 var dirty_chunks: Dictionary = {}
 var ore_cells: Array[Vector2i] = []
 var gem_cells: Array[Vector2i] = []
+var spawn_points: Array[Vector2i] = []
+var neutral_cells: Array[Vector2i] = []
 var astar: AStarGrid2D = AStarGrid2D.new()
 var _ore_cell_set: Dictionary = {}
 var _gem_cell_set: Dictionary = {}
@@ -133,6 +135,24 @@ func load_map_data(map_data: Dictionary) -> bool:
 	else:
 		camera_focus_cell = Vector2(width * 0.5, height * 0.5)
 
+	spawn_points.clear()
+	neutral_cells.clear()
+	for sp_raw in map_data.get("spawn_points", []):
+		if typeof(sp_raw) == TYPE_ARRAY and sp_raw.size() >= 2:
+			spawn_points.append(Vector2i(int(sp_raw[0]), int(sp_raw[1])))
+		elif typeof(sp_raw) == TYPE_DICTIONARY and sp_raw.has("cell"):
+			var sc: Array = sp_raw["cell"]
+			if sc.size() >= 2:
+				spawn_points.append(Vector2i(int(sc[0]), int(sc[1])))
+	for ok_k in ["player_base_origin", "enemy_base_origin"]:
+		var orig_a: Variant = map_data.get(ok_k, null)
+		if typeof(orig_a) == TYPE_ARRAY and orig_a.size() >= 2:
+			spawn_points.append(Vector2i(int(orig_a[0]), int(orig_a[1])))
+	for nb_raw in map_data.get("neutral_buildings", []):
+		if typeof(nb_raw) == TYPE_DICTIONARY and nb_raw.has("cell"):
+			var nc: Array = nb_raw["cell"]
+			if nc.size() >= 2:
+				neutral_cells.append(Vector2i(int(nc[0]), int(nc[1])))
 	_allocate_layers()
 	var features: Array = map_data.get("features", [])
 	for feat in features:

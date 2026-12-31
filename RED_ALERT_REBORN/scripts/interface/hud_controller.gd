@@ -54,15 +54,19 @@ var _atk_move_btn: Button
 var _force_fire_btn: Button
 var _queue_btn: Button
 var _grp_set_btn: Button
+var _repair_mode_btn: Button
 var _repair_btn: Button
 var _sell_btn: Button
 var _rally_btn: Button
 var _deselect_btn: Button
 var _dump_btn: Button
+var _ctx_scroll: ScrollContainer
 var _ctx_row: HBoxContainer
 var _deploy_btn: Button
 var _pack_hq_btn: Button
 var _gate_btn: Button
+var _rotate_gate_btn: Button
+var _rotate_place_btn: Button
 var _garrison_btn: Button
 var _ungarrison_btn: Button
 var _bridge_btn: Button
@@ -285,12 +289,22 @@ func _build_ui(p_world: WorldManager, p_camera: CameraManager) -> void:
 	cmd_deck.add_theme_constant_override("separation", 5)
 	root.add_child(cmd_deck)
 
+	_ctx_scroll = ScrollContainer.new()
+	_ctx_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	_ctx_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_ctx_scroll.custom_minimum_size = Vector2(0, 44)
+	_ctx_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_ctx_scroll.mouse_filter = Control.MOUSE_FILTER_PASS
+	_ctx_scroll.visible = false
+	cmd_deck.add_child(_ctx_scroll)
+
 	_ctx_row = HBoxContainer.new()
 	_ctx_row.alignment = BoxContainer.ALIGNMENT_END
+	_ctx_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_ctx_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ctx_row.add_theme_constant_override("separation", 5)
 	_ctx_row.visible = false
-	cmd_deck.add_child(_ctx_row)
+	_ctx_scroll.add_child(_ctx_row)
 
 	_deploy_btn = _make_btn("Deploy", 60)
 	_deploy_btn.visible = false
@@ -306,6 +320,12 @@ func _build_ui(p_world: WorldManager, p_camera: CameraManager) -> void:
 	_gate_btn.visible = false
 	_gate_btn.pressed.connect(func() -> void: selection.command_toggle_gate())
 	_ctx_row.add_child(_gate_btn)
+
+	_rotate_gate_btn = _make_btn("Rotate", 58)
+	_rotate_gate_btn.visible = false
+	_rotate_gate_btn.modulate = Color(0.68, 0.90, 1.0)
+	_rotate_gate_btn.pressed.connect(func() -> void: selection.command_rotate_gate())
+	_ctx_row.add_child(_rotate_gate_btn)
 
 	_garrison_btn = _make_btn("Garrison", 66)
 	_garrison_btn.visible = false
@@ -552,6 +572,14 @@ func _build_ui(p_world: WorldManager, p_camera: CameraManager) -> void:
 	)
 	cmd_bar.add_child(_mode_btn)
 
+	_repair_mode_btn = _make_btn("Repair", 58)
+	_repair_mode_btn.modulate = Color(0.72, 1.0, 0.78)
+	_repair_mode_btn.pressed.connect(func() -> void:
+		var armed: bool = selection.arm_repair_mode()
+		show_toast("Tap any damaged structure to repair" if armed else "Repair mode off", 1.8)
+	)
+	cmd_bar.add_child(_repair_mode_btn)
+
 	_atk_move_btn = _make_btn("Attack-Move")
 	_atk_move_btn.pressed.connect(func() -> void: selection.arm_attack_move())
 	cmd_bar.add_child(_atk_move_btn)
@@ -592,12 +620,28 @@ func _build_ui(p_world: WorldManager, p_camera: CameraManager) -> void:
 		selection.attack_move_armed = false
 		selection.force_fire_armed = false
 		selection.rally_point_armed = false
+		selection.repair_mode_armed = false
 		if input_ctrl != null and input_ctrl.touch_mode != "select":
 			input_ctrl.set_touch_mode("select")
 			_mode_btn.text = "Mode: Select"
 			_mode_btn.modulate = Color.WHITE
 	)
 	root.add_child(_cancel_mode_btn)
+
+	_rotate_place_btn = _make_btn("ROTATE GATE", 140)
+	_rotate_place_btn.visible = false
+	_rotate_place_btn.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_rotate_place_btn.offset_left = 116
+	_rotate_place_btn.offset_top = 86
+	_rotate_place_btn.offset_right = 256
+	_rotate_place_btn.offset_bottom = 132
+	_rotate_place_btn.modulate = Color(0.55, 0.92, 1.0)
+	_rotate_place_btn.pressed.connect(func() -> void:
+		if selection != null:
+			var axis: String = selection.rotate_placement_gate()
+			show_toast("Gate axis: %s" % ("NE-SW" if axis == "y" else "NW-SE"), 1.4)
+	)
+	root.add_child(_rotate_place_btn)
 
 	_eva_toast = Label.new()
 	_eva_toast.visible = false
@@ -932,11 +976,26 @@ func _process(delta: float) -> void:
 	_refresh_contextual_touch_controls(sel_b, player_f)
 
 	_atk_move_btn.text = "Atk-Move*" if selection.attack_move_armed else "Atk-Move"
+	if _repair_mode_btn != null:
+		_repair_mode_btn.text = "Repair*" if selection.repair_mode_armed else "Repair"
+		_repair_mode_btn.modulate = (
+			Color(1.0, 0.88, 0.25) if selection.repair_mode_armed else Color(0.72, 1.0, 0.78)
+		)
 	if _force_fire_btn != null:
 		_force_fire_btn.text = "Force-Fire*" if selection.force_fire_armed else "Force-Fire"
+	if _rotate_place_btn != null:
+		_rotate_place_btn.visible = selection.is_gate_placement_active()
 	if _cancel_mode_btn != null:
 		if selection.placement_active:
-			_cancel_mode_btn.text = "TAP VALID TILE TO PLACE  •  CANCEL"
+			if selection.is_wall_placement_active():
+				_cancel_mode_btn.text = "DRAG LINE OR TAP WALL  •  CANCEL"
+			elif selection.is_gate_placement_active():
+				_cancel_mode_btn.text = "TAP TO PLACE GATE  •  CANCEL"
+			else:
+				_cancel_mode_btn.text = "TAP VALID TILE TO PLACE  •  CANCEL"
+			_cancel_mode_btn.visible = true
+		elif selection.repair_mode_armed:
+			_cancel_mode_btn.text = "TAP STRUCTURE TO REPAIR  •  CANCEL"
 			_cancel_mode_btn.visible = true
 		elif selection.rally_point_armed:
 			_cancel_mode_btn.text = "TAP RALLY POINT  •  CANCEL"
@@ -1173,6 +1232,8 @@ func _refresh_contextual_touch_controls(sel_b: Dictionary, player_f: String) -> 
 	_deploy_btn.visible = show_deploy
 	_pack_hq_btn.visible = show_pack_hq
 	_gate_btn.visible = show_gate
+	if _rotate_gate_btn != null:
+		_rotate_gate_btn.visible = show_gate
 	if show_gate:
 		_gate_btn.text = "Close Gate" if bool(sel_b.get("gate_open", false)) else "Open Gate"
 	_garrison_btn.visible = show_garr
@@ -1184,7 +1245,7 @@ func _refresh_contextual_touch_controls(sel_b: Dictionary, player_f: String) -> 
 	if _deselect_btn != null:
 		_deselect_btn.visible = has_any_sel
 	var show_rally: bool = is_own_b and not str(sel_b.get("produces", "")).is_empty()
-	_ctx_row.visible = (
+	var any_ctx: bool = (
 		has_any_sel
 		or is_own_b
 		or show_rally
@@ -1197,3 +1258,6 @@ func _refresh_contextual_touch_controls(sel_b: Dictionary, player_f: String) -> 
 		or show_load
 		or show_unload
 	)
+	_ctx_row.visible = any_ctx
+	if _ctx_scroll != null:
+		_ctx_scroll.visible = any_ctx

@@ -108,6 +108,7 @@ func spawn_building(
 		"is_wall": bool(def.get("is_wall", false)),
 		"is_gate": bool(def.get("is_gate", false)),
 		"gate_open": false,
+		"gate_axis": "x",
 		"crushable_wall": bool(def.get("crushable_wall", false)),
 		"is_repair_depot": bool(def.get("is_repair_depot", false)),
 		"repair_radius": float(def.get("repair_radius", 3.2)),
@@ -253,10 +254,49 @@ func can_place_structure_def(
 	var fp := Vector2i(int(fp_arr[0]), int(fp_arr[1]))
 	if str(def.get("placement_domain", "land")) == "water":
 		var min_d: int = int(def.get("min_water_depth", 2))
-		if not world.is_water_placement_valid(origin, fp, min_d):
+		if not _is_coastal_water_valid(origin, fp, min_d, world):
 			return false
-		return is_within_build_radius(origin, fp, faction_id)
+		return _is_within_water_build_radius(origin, fp, faction_id, 20.0)
 	return can_place_structure(origin, fp, faction_id, world)
+
+
+func _is_coastal_water_valid(
+	origin: Vector2i, fp: Vector2i, min_d: int, world: WorldManager
+) -> bool:
+	var has_deep: bool = false
+	for dy in range(fp.y):
+		for dx in range(fp.x):
+			var tx: int = origin.x + dx
+			var ty: int = origin.y + dy
+			if not world.in_bounds(tx, ty):
+				return false
+			var idx: int = ty * world.width + tx
+			if world.blocked_buildings[idx] > 0:
+				return false
+			if world.terrain[idx] != WorldManager.TerrainType.WATER:
+				return false
+			var wd: int = int(world.water_depth[idx])
+			if wd < 1:
+				return false
+			if wd >= min_d:
+				has_deep = true
+	return has_deep
+
+
+func _is_within_water_build_radius(
+	origin: Vector2i, fp: Vector2i, faction_id: String, min_rad: float
+) -> bool:
+	var target_center := Vector2(
+		float(origin.x) + float(fp.x - 1) * 0.5,
+		float(origin.y) + float(fp.y - 1) * 0.5
+	)
+	for b in _buildings:
+		if not b["alive"] or str(b["faction"]) != faction_id:
+			continue
+		var rad: float = maxf(float(b["build_radius"]), min_rad) + float(maxi(fp.x, fp.y)) * 0.5
+		if target_center.distance_to(b["pos"]) <= rad:
+			return true
+	return false
 
 
 func get_spawn_cell_near(bid: int, world: WorldManager) -> Vector2i:
@@ -538,12 +578,16 @@ func pack_hq_to_mcv(bid: int, units: UnitManager, world: WorldManager) -> int:
 
 func get_wall_autotile_mask(bid: int) -> int:
 	var b: Dictionary = get_building(bid)
-	if b.is_empty() or not b["alive"] or not bool(b.get("is_wall", false)):
+	if b.is_empty() or not b["alive"]:
+		return 0
+	if not bool(b.get("is_wall", false)) and not bool(b.get("is_gate", false)):
 		return 0
 	var orig: Vector2i = b["origin"]
 	var mask: int = 0
 	for other in _buildings:
-		if not other["alive"] or not bool(other.get("is_wall", false)) or int(other["id"]) == bid:
+		if not other["alive"] or int(other["id"]) == bid:
+			continue
+		if not bool(other.get("is_wall", false)) and not bool(other.get("is_gate", false)):
 			continue
 		var oo: Vector2i = other["origin"]
 		if oo == orig + Vector2i(0, -1):
@@ -573,6 +617,40 @@ func toggle_gate(bid: int) -> bool:
 	if b.is_empty() or not b["alive"] or not bool(b.get("is_gate", false)):
 		return false
 	return set_gate_open(bid, not bool(b.get("gate_open", false)))
+
+
+func set_gate_axis(bid: int, axis: String) -> bool:
+	var b: Dictionary = get_building(bid)
+	if b.is_empty() or not b["alive"] or not bool(b.get("is_gate", false)):
+		return false
+	b["gate_axis"] = "y" if axis == "y" else "x"
+	return true
+
+
+func rotate_gate(bid: int) -> bool:
+	var b: Dictionary = get_building(bid)
+	if b.is_empty() or not b["alive"] or not bool(b.get("is_gate", false)):
+		return false
+	var next_axis: String = "y" if str(b.get("gate_axis", "x")) == "x" else "x"
+	b["gate_axis"] = next_axis
+	return true
+
+
+func get_wall_line_cells(start: Vector2i, end: Vector2i, max_len: int = 24) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	var dx: int = end.x - start.x
+	var dy: int = end.y - start.y
+	if absi(dx) >= absi(dy):
+		var step_x: int = 1 if dx >= 0 else -1
+		var count: int = mini(absi(dx), max_len - 1)
+		for i in range(count + 1):
+			cells.append(Vector2i(start.x + i * step_x, start.y))
+	else:
+		var step_y: int = 1 if dy >= 0 else -1
+		var count: int = mini(absi(dy), max_len - 1)
+		for i in range(count + 1):
+			cells.append(Vector2i(start.x, start.y + i * step_y))
+	return cells
 
 
 func try_crush_wall(uid: int, bid: int, units: UnitManager) -> bool:

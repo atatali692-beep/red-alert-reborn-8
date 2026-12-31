@@ -57,6 +57,9 @@ var _eva_history: Array[Dictionary] = []
 var _sfx_play_count: int = 0
 var _spatial_play_count: int = 0
 var _buses_initialized: bool = false
+var _music_fade_gain: float = 1.0
+var _music_fade_dir: float = 0.0
+var _music_pending_stream: AudioStream = null
 
 
 func _ready() -> void:
@@ -64,6 +67,38 @@ func _ready() -> void:
 	_init_pool()
 	load_catalog()
 	load_settings()
+
+
+func _process(delta: float) -> void:
+	if _music_player == null:
+		return
+	if muted:
+		if _music_player.playing:
+			_music_player.stop()
+		return
+	if _music_fade_dir < 0.0:
+		_music_fade_gain = maxf(0.0, _music_fade_gain - delta * 2.8)
+		_music_player.volume_db = _lin_to_db(_music_fade_gain)
+		if _music_fade_gain <= 0.02:
+			_music_player.stop()
+			if _music_pending_stream != null:
+				_music_player.stream = _music_pending_stream
+				_music_pending_stream = null
+				_music_player.play()
+				_music_fade_dir = 1.0
+			else:
+				_music_fade_dir = 0.0
+	elif _music_fade_dir > 0.0:
+		_music_fade_gain = minf(1.0, _music_fade_gain + delta * 2.2)
+		_music_player.volume_db = _lin_to_db(_music_fade_gain)
+		if _music_fade_gain >= 0.999:
+			_music_player.volume_db = 0.0
+			_music_fade_dir = 0.0
+	if not _music_player.playing and _music_streams.has(music_state):
+		_music_player.stream = _music_streams[music_state]
+		_music_fade_gain = 1.0
+		_music_player.volume_db = 0.0
+		_music_player.play()
 
 
 func init_buses() -> void:
@@ -136,6 +171,8 @@ func load_catalog(path: String = CATALOG_PATH) -> bool:
 		if not mpath.is_empty() and ResourceLoader.exists(mpath):
 			var stream_m: AudioStream = load(mpath) as AudioStream
 			if stream_m != null:
+				if stream_m is AudioStreamOggVorbis:
+					(stream_m as AudioStreamOggVorbis).loop = true
 				_music_streams[m_key] = stream_m
 	for e_key in _catalog_eva.keys():
 		var e_meta: Dictionary = _catalog_eva[e_key]
@@ -260,8 +297,17 @@ func set_music_state(new_state: String) -> void:
 		return
 	music_state = norm
 	if _music_player != null and _music_streams.has(music_state) and not muted:
-		_music_player.stream = _music_streams[music_state]
-		_music_player.play()
+		var next_stream: AudioStream = _music_streams[music_state]
+		if _music_player.playing and _music_player.stream != next_stream:
+			_music_pending_stream = next_stream
+			_music_fade_dir = -1.0
+		elif not _music_player.playing:
+			_music_pending_stream = null
+			_music_player.stream = next_stream
+			_music_fade_gain = 0.0
+			_music_player.volume_db = _lin_to_db(0.001)
+			_music_player.play()
+			_music_fade_dir = 1.0
 	music_state_changed.emit(music_state)
 
 

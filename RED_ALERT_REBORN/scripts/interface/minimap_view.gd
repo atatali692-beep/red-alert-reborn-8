@@ -233,18 +233,47 @@ func _bake_base_terrain() -> void:
 	_base_rgb.resize(total * 3)
 	_map_bytes.resize(total * 4)
 
+	var biome_id: String = world.map_biome.to_lower()
+	var grass_c := Color(0.24, 0.34, 0.20)
+	var dirt_c := Color(0.44, 0.36, 0.24)
+	var water_c := Color(0.12, 0.38, 0.58)
+	if biome_id == "desert":
+		grass_c = Color(0.72, 0.60, 0.38)
+		dirt_c = Color(0.62, 0.48, 0.28)
+		water_c = Color(0.10, 0.44, 0.60)
+	elif biome_id == "snow":
+		grass_c = Color(0.74, 0.80, 0.86)
+		dirt_c = Color(0.54, 0.60, 0.66)
+		water_c = Color(0.11, 0.29, 0.46)
+	elif biome_id == "urban":
+		grass_c = Color(0.44, 0.46, 0.49)
+		dirt_c = Color(0.36, 0.38, 0.40)
+		water_c = Color(0.10, 0.30, 0.46)
+	elif biome_id == "archipelago" or biome_id == "tropical":
+		grass_c = Color(0.20, 0.42, 0.24)
+		water_c = Color(0.08, 0.44, 0.66)
+	var g_r: float = grass_c.r
+	var g_g: float = grass_c.g
+	var g_b: float = grass_c.b
+	var d_r: float = dirt_c.r
+	var d_g: float = dirt_c.g
+	var d_b: float = dirt_c.b
+	var w_r: float = water_c.r
+	var w_g: float = water_c.g
+	var w_b: float = water_c.b
+
 	for y in range(_baked_h):
 		for x in range(_baked_w):
 			var idx: int = y * _baked_w + x
 			var t: int = world.get_terrain(x, y)
 			var z: int = world.get_elevation(x, y)
-			var r: float = 0.24
-			var g: float = 0.34
-			var b: float = 0.20
+			var r: float = g_r
+			var g: float = g_g
+			var b: float = g_b
 			if t == WorldManager.TerrainType.WATER:
-				r = 0.12
-				g = 0.38
-				b = 0.58
+				r = w_r
+				g = w_g
+				b = w_b
 			elif t == WorldManager.TerrainType.CLIFF:
 				r = 0.42
 				g = 0.38
@@ -258,9 +287,9 @@ func _bake_base_terrain() -> void:
 				g = 0.62
 				b = 0.56
 			elif t == WorldManager.TerrainType.DIRT:
-				r = 0.44
-				g = 0.36
-				b = 0.24
+				r = d_r
+				g = d_g
+				b = d_b
 			elif t == WorldManager.TerrainType.RAMP:
 				r = 0.60
 				g = 0.52

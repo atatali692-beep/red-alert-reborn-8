@@ -20,6 +20,7 @@ var marquee_end_screen: Vector2 = Vector2.ZERO
 var attack_move_armed: bool = false
 var force_fire_armed: bool = false
 var rally_point_armed: bool = false
+var repair_mode_armed: bool = false
 var queue_mode: bool = false
 var group_assign_mode: bool = false
 var placement_active: bool = false
@@ -28,6 +29,10 @@ var placement_type_id: String = ""
 var placement_cell: Vector2i = Vector2i(10, 20)
 var placement_footprint: Vector2i = Vector2i(2, 2)
 var placement_valid: bool = false
+var placement_gate_axis: String = "x"
+var placement_drag_active: bool = false
+var placement_drag_start: Vector2i = Vector2i.ZERO
+var placement_drag_cells: Array[Vector2i] = []
 
 var _control_groups: Dictionary = {
 	1: [],
@@ -71,10 +76,14 @@ func handle_tap(world_iso_pos: Vector2, is_double_tap: bool, camera: Camera2D) -
 			player_f, placement_cell, world, buildings, units, placement_tab
 		)
 		if bid > 0:
+			var placed_b: Dictionary = buildings.get_building(bid)
+			if bool(placed_b.get("is_gate", false)):
+				buildings.set_gate_axis(bid, placement_gate_axis)
 			placement_active = false
+			placement_drag_active = false
+			placement_drag_cells.clear()
 			placement_tab = "building"
 			placement_type_id = ""
-			var placed_b: Dictionary = buildings.get_building(bid)
 			if not placed_b.is_empty():
 				effects.spawn_command_ring(placed_b["pos"], false)
 		else:
@@ -88,6 +97,22 @@ func handle_tap(world_iso_pos: Vector2, is_double_tap: bool, camera: Camera2D) -
 	var hit_unit: Dictionary = _pick_unit(world_iso_pos, has_unit_sel)
 	var hit_building: Dictionary = _pick_building(world_iso_pos, has_unit_sel)
 	var q_order: bool = queue_mode or Input.is_key_pressed(KEY_SHIFT)
+
+	if repair_mode_armed:
+		if not hit_building.is_empty() and str(hit_building["faction"]) == player_f:
+			var r_bid: int = int(hit_building["id"])
+			var needs_fix: bool = float(hit_building["hp"]) < float(hit_building["max_hp"]) - 0.5
+			if needs_fix:
+				if command_bus != null:
+					command_bus.enqueue("repair_building", player_f, {"building_id": r_bid})
+				else:
+					buildings.toggle_repair(r_bid)
+				effects.spawn_command_ring(hit_building["pos"], false)
+			else:
+				effects.spawn_command_ring(hit_building["pos"], true)
+		else:
+			repair_mode_armed = false
+		return
 
 	if rally_point_armed:
 		rally_point_armed = false
@@ -142,6 +167,15 @@ func handle_tap(world_iso_pos: Vector2, is_double_tap: bool, camera: Camera2D) -
 				effects.spawn_command_ring(hit_unit["pos"], false)
 				selection_changed.emit(units.get_selected_ids().size())
 				return
+		if is_double_tap and bool(hit_unit.get("is_mcv", false)):
+			units.clear_selection()
+			buildings.clear_selection()
+			units.set_unit_selected(hit_tid, true)
+			var dep_res: int = command_deploy_mcv()
+			effects.spawn_command_ring(hit_unit["pos"], dep_res < 0)
+			rally_point_armed = false
+			selection_changed.emit(units.get_selected_ids().size())
+			return
 		# Tap friendly unit -> select (or double-tap to select all visible same type)
 		if not is_double_tap and not Input.is_key_pressed(KEY_SHIFT):
 			units.clear_selection()
@@ -320,6 +354,7 @@ func clear_selection() -> void:
 	attack_move_armed = false
 	force_fire_armed = false
 	rally_point_armed = false
+	repair_mode_armed = false
 	if units != null:
 		units.clear_selection()
 	if buildings != null:
@@ -382,6 +417,7 @@ func arm_attack_move() -> void:
 		return
 	force_fire_armed = false
 	rally_point_armed = false
+	repair_mode_armed = false
 	attack_move_armed = not attack_move_armed
 
 
@@ -390,7 +426,19 @@ func arm_force_fire() -> void:
 		return
 	attack_move_armed = false
 	rally_point_armed = false
+	repair_mode_armed = false
 	force_fire_armed = not force_fire_armed
+
+
+func arm_repair_mode() -> bool:
+	attack_move_armed = false
+	force_fire_armed = false
+	rally_point_armed = false
+	placement_active = false
+	placement_drag_active = false
+	placement_drag_cells.clear()
+	repair_mode_armed = not repair_mode_armed
+	return repair_mode_armed
 
 
 func arm_rally_point() -> bool:
@@ -402,6 +450,7 @@ func arm_rally_point() -> bool:
 		return false
 	attack_move_armed = false
 	force_fire_armed = false
+	repair_mode_armed = false
 	placement_active = false
 	rally_point_armed = not rally_point_armed
 	return rally_point_armed
@@ -432,6 +481,9 @@ func arm_building_placement(type_id: String, tab: String = "building") -> bool:
 	attack_move_armed = false
 	force_fire_armed = false
 	rally_point_armed = false
+	repair_mode_armed = false
+	placement_drag_active = false
+	placement_drag_cells.clear()
 	placement_valid = buildings.can_place_structure_def(
 		placement_cell, def, Services.player_faction(self), world
 	)
@@ -443,7 +495,90 @@ func cancel_placement() -> void:
 	placement_tab = "building"
 	placement_type_id = ""
 	placement_valid = false
+	placement_drag_active = false
+	placement_drag_cells.clear()
 	rally_point_armed = false
+	repair_mode_armed = false
+
+
+func is_wall_placement_active() -> bool:
+	if not placement_active or placement_type_id.is_empty():
+		return false
+	var reg: Node = Services.data_registry(self)
+	if reg == null:
+		return false
+	var def: Dictionary = reg.call("get_building", placement_type_id)
+	return bool(def.get("is_wall", false))
+
+
+func is_gate_placement_active() -> bool:
+	if not placement_active or placement_type_id.is_empty():
+		return false
+	var reg: Node = Services.data_registry(self)
+	if reg == null:
+		return false
+	var def: Dictionary = reg.call("get_building", placement_type_id)
+	return bool(def.get("is_gate", false))
+
+
+func rotate_placement_gate() -> String:
+	placement_gate_axis = "y" if placement_gate_axis == "x" else "x"
+	return placement_gate_axis
+
+
+func start_placement_drag(world_iso_pos: Vector2) -> void:
+	if not is_wall_placement_active() or world == null:
+		return
+	update_placement_hover(world_iso_pos)
+	placement_drag_active = true
+	placement_drag_start = placement_cell
+	placement_drag_cells = [placement_cell]
+
+
+func update_placement_drag(world_iso_pos: Vector2) -> void:
+	if not placement_drag_active or world == null or buildings == null:
+		return
+	update_placement_hover(world_iso_pos)
+	placement_drag_cells = buildings.get_wall_line_cells(placement_drag_start, placement_cell, 24)
+
+
+func finish_placement_drag(world_iso_pos: Vector2) -> int:
+	if not placement_drag_active or world == null or buildings == null:
+		return 0
+	update_placement_drag(world_iso_pos)
+	var cells: Array[Vector2i] = placement_drag_cells.duplicate()
+	placement_drag_active = false
+	placement_drag_cells.clear()
+	if cells.is_empty() or production == null:
+		return 0
+	var player_f: String = Services.player_faction(self)
+	var reg: Node = Services.data_registry(self)
+	var def: Dictionary = reg.call("get_building", placement_type_id) if reg != null else {}
+	var seg_cost: int = int(def.get("cost", 100))
+	var placed: int = 0
+	var used_ready: bool = false
+	for c in cells:
+		if not used_ready:
+			var bid: int = production.place_ready_building(
+				player_f, c, world, buildings, units, placement_tab
+			)
+			if bid > 0:
+				used_ready = true
+				placed += 1
+				buildings.start_construction_unfold(bid, 0.85)
+		elif buildings.can_place_structure_def(c, def, player_f, world):
+			if resources != null and resources.spend_credits(player_f, seg_cost):
+				var extra_bid: int = buildings.spawn_building(placement_type_id, c, world, player_f)
+				if extra_bid > 0:
+					buildings.start_construction_unfold(extra_bid, 0.85)
+					placed += 1
+	if used_ready:
+		placement_active = false
+		placement_tab = "building"
+		placement_type_id = ""
+		var last_c: Vector2i = cells[cells.size() - 1]
+		effects.spawn_command_ring(Vector2(float(last_c.x), float(last_c.y)), false)
+	return placed
 
 
 func update_placement_hover(world_iso_pos: Vector2) -> void:
@@ -529,6 +664,22 @@ func command_toggle_gate() -> bool:
 		command_bus.enqueue("toggle_gate", player_f, {"building_id": bid})
 		return true
 	return buildings.toggle_gate(bid)
+
+
+func command_rotate_gate() -> bool:
+	if buildings == null:
+		return false
+	var sel_b: Dictionary = buildings.get_selected_building()
+	if sel_b.is_empty() or not bool(sel_b.get("is_gate", false)):
+		return false
+	var player_f: String = Services.player_faction(self)
+	if str(sel_b["faction"]) != player_f:
+		return false
+	var bid: int = int(sel_b["id"])
+	if command_bus != null:
+		command_bus.enqueue("rotate_gate", player_f, {"building_id": bid})
+		return true
+	return buildings.rotate_gate(bid)
 
 
 func command_garrison_nearest() -> bool:
@@ -878,7 +1029,7 @@ func _pick_unit(world_iso_pos: Vector2, has_selection: bool = false) -> Dictiona
 		zoom_x = maxf(0.25, vp.get_canvas_transform().get_scale().x)
 	# Keep enemies easy to tap; tighten friendly radius when units are selected so nearby ground moves work
 	var enemy_r: float = clampf(46.0 / zoom_x, 38.0, 96.0)
-	var friend_r: float = clampf(28.0 / zoom_x, 22.0, 50.0) if has_selection else clampf(42.0 / zoom_x, 34.0, 82.0)
+	var friend_r: float = clampf(22.0 / zoom_x, 18.0, 36.0) if has_selection else clampf(40.0 / zoom_x, 32.0, 78.0)
 	var best_d: float = maxf(enemy_r, friend_r)
 	var player_f: String = Services.player_faction(self)
 	var use_fog: bool = fog != null and fog.enabled
@@ -904,21 +1055,42 @@ func _pick_unit(world_iso_pos: Vector2, has_selection: bool = false) -> Dictiona
 func _pick_building(world_iso_pos: Vector2, has_selection: bool = false) -> Dictionary:
 	var player_f: String = Services.player_faction(self)
 	var use_fog: bool = fog != null and fog.enabled
+	var best_b: Dictionary = {}
+	var best_depth: float = -999999.0
+	var best_dist: float = 999999.0
 	for b in buildings.get_all_buildings():
 		if not b["alive"]:
 			continue
 		if use_fog and str(b["faction"]) != player_f and not fog.is_explored_world(b["pos"]):
 			continue
-		var b_iso: Vector2 = world.grid_to_iso(b["pos"]) + Vector2(0.0, -24.0)
+		var bp: Vector2 = b["pos"]
+		var base_iso: Vector2 = world.grid_to_iso(bp)
 		var fp: Vector2i = b["footprint"]
 		var is_own: bool = str(b["faction"]) == player_f
-		var scale_f: float = 0.72 if (has_selection and is_own) else 1.0
-		var rx: float = maxf(36.0, float(fp.x) * 44.0 * scale_f)
-		var ry: float = maxf(30.0, (float(fp.y) * 28.0 + 18.0) * scale_f)
-		var norm_d: float = absf(world_iso_pos.x - b_iso.x) / rx + absf(world_iso_pos.y - b_iso.y) / ry
-		if norm_d <= 1.0:
-			return b
-	return {}
+		var is_low: bool = bool(b.get("is_wall", false)) or bool(b.get("is_gate", false))
+		var scale_f: float = 0.72 if (has_selection and is_own and not repair_mode_armed) else 1.0
+		# Ground isometric diamond test
+		var rx: float = maxf(34.0, float(fp.x) * 52.0 * scale_f)
+		var ry: float = maxf(24.0, float(fp.y) * 28.0 * scale_f)
+		var norm_d: float = absf(world_iso_pos.x - base_iso.x) / rx + absf(world_iso_pos.y - base_iso.y) / ry
+		# Visual extruded body/roof hit box (fixes missed clicks on tall structures)
+		var body_h: float = 34.0 if is_low else maxf(68.0, float(maxi(fp.x, fp.y)) * 46.0)
+		var body_w: float = maxf(34.0, float(fp.x) * 44.0) * scale_f
+		var body_rect := Rect2(
+			base_iso.x - body_w,
+			base_iso.y - body_h * scale_f,
+			body_w * 2.0,
+			body_h * scale_f + 16.0
+		)
+		var hit_body: bool = body_rect.has_point(world_iso_pos) and (not has_selection or not is_own or repair_mode_armed)
+		if norm_d <= 1.0 or hit_body:
+			var depth: float = bp.x + bp.y
+			var dist: float = world_iso_pos.distance_to(base_iso + Vector2(0.0, -body_h * 0.35))
+			if depth > best_depth + 0.01 or (absf(depth - best_depth) <= 0.01 and dist < best_dist):
+				best_depth = depth
+				best_dist = dist
+				best_b = b
+	return best_b
 
 
 func _find_selected_engineer(selected_ids: Array[int]) -> int:
