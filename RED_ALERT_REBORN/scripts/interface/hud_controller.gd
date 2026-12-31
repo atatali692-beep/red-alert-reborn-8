@@ -281,9 +281,9 @@ func _build_ui(p_world: WorldManager, p_camera: CameraManager) -> void:
 	var cmd_deck := VBoxContainer.new()
 	cmd_deck.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	cmd_deck.offset_left = -680
-	cmd_deck.offset_top = -148
+	cmd_deck.offset_top = -156
 	cmd_deck.offset_right = -12
-	cmd_deck.offset_bottom = -12
+	cmd_deck.offset_bottom = -10
 	cmd_deck.alignment = BoxContainer.ALIGNMENT_END
 	cmd_deck.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cmd_deck.add_theme_constant_override("separation", 5)
@@ -408,6 +408,8 @@ func _build_ui(p_world: WorldManager, p_camera: CameraManager) -> void:
 	_sel_label.text = "Sel: 0"
 	_sel_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_sel_label.add_theme_font_size_override("font_size", 13)
+	_sel_label.add_theme_color_override("font_outline_color", Color(0.02, 0.04, 0.08, 0.96))
+	_sel_label.add_theme_constant_override("outline_size", 4)
 	grp_row.add_child(_sel_label)
 
 	var hq_btn: Button = _make_btn("HQ", 44)
@@ -454,7 +456,7 @@ func _build_ui(p_world: WorldManager, p_camera: CameraManager) -> void:
 	_sidebar_wrapper.offset_left = -318
 	_sidebar_wrapper.offset_top = 64
 	_sidebar_wrapper.offset_right = -10
-	_sidebar_wrapper.offset_bottom = -152
+	_sidebar_wrapper.offset_bottom = -164
 	_sidebar_wrapper.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_sidebar_wrapper.add_theme_constant_override("separation", 6)
 	root.add_child(_sidebar_wrapper)
@@ -573,7 +575,7 @@ func _build_ui(p_world: WorldManager, p_camera: CameraManager) -> void:
 	cmd_bar.add_child(_mode_btn)
 
 	_repair_mode_btn = _make_btn("Repair", 58)
-	_repair_mode_btn.modulate = Color(0.72, 1.0, 0.78)
+	_repair_mode_btn.modulate = Color.WHITE
 	_repair_mode_btn.pressed.connect(func() -> void:
 		var armed: bool = selection.arm_repair_mode()
 		show_toast("Tap any damaged structure to repair" if armed else "Repair mode off", 1.8)
@@ -793,17 +795,17 @@ func _create_cameo_tile(
 	lock_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	overlay_root.add_child(lock_veil)
 
-	# Bottom dark caption strip (Short Name + Cost)
+	# Bottom opaque caption strip (covers baked atlas labels completely)
 	var cap_bg := ColorRect.new()
 	cap_bg.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	cap_bg.offset_top = -30
-	cap_bg.color = Color(0.02, 0.04, 0.08, 0.84)
+	cap_bg.offset_top = -34
+	cap_bg.color = Color(0.03, 0.06, 0.11, 1.0)
 	cap_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	overlay_root.add_child(cap_bg)
 
 	var cap_lbl := Label.new()
 	cap_lbl.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	cap_lbl.offset_top = -30
+	cap_lbl.offset_top = -34
 	cap_lbl.offset_left = 2
 	cap_lbl.offset_right = -2
 	cap_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -813,22 +815,43 @@ func _create_cameo_tile(
 	cap_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	overlay_root.add_child(cap_lbl)
 
-	# Top-right queue badge or power delta tag
+	# Top-right opaque backing + queue badge or power delta tag (hides baked pills)
+	var badge_bg := ColorRect.new()
+	badge_bg.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	badge_bg.offset_left = -56
+	badge_bg.offset_top = 0
+	badge_bg.offset_right = 0
+	badge_bg.offset_bottom = 22
+	badge_bg.color = Color(0.03, 0.06, 0.11, 0.98)
+	badge_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay_root.add_child(badge_bg)
+
 	var badge_lbl := Label.new()
 	badge_lbl.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	badge_lbl.offset_left = -46
+	badge_lbl.offset_left = -52
 	badge_lbl.offset_top = 2
-	badge_lbl.offset_right = -3
+	badge_lbl.offset_right = -4
 	badge_lbl.offset_bottom = 20
 	badge_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	badge_lbl.add_theme_font_size_override("font_size", 11)
 	badge_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	overlay_root.add_child(badge_lbl)
 
-	# Top-left READY / LOCK tag
+	# Top-left READY / LOCK tag with dark backing
+	var status_bg := ColorRect.new()
+	status_bg.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	status_bg.offset_left = 0
+	status_bg.offset_top = 0
+	status_bg.offset_right = 68
+	status_bg.offset_bottom = 20
+	status_bg.color = Color(0.03, 0.06, 0.11, 0.94)
+	status_bg.visible = false
+	status_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay_root.add_child(status_bg)
+
 	var status_lbl := Label.new()
 	status_lbl.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	status_lbl.offset_left = 3
+	status_lbl.offset_left = 4
 	status_lbl.offset_top = 2
 	status_lbl.offset_right = 112
 	status_lbl.offset_bottom = 20
@@ -861,6 +884,7 @@ func _create_cameo_tile(
 		"lock_veil": lock_veil,
 		"cap_lbl": cap_lbl,
 		"badge_lbl": badge_lbl,
+		"status_bg": status_bg,
 		"status_lbl": status_lbl,
 		"btn": click_btn,
 		"style": normal_style,
@@ -979,7 +1003,7 @@ func _process(delta: float) -> void:
 	if _repair_mode_btn != null:
 		_repair_mode_btn.text = "Repair*" if selection.repair_mode_armed else "Repair"
 		_repair_mode_btn.modulate = (
-			Color(1.0, 0.88, 0.25) if selection.repair_mode_armed else Color(0.72, 1.0, 0.78)
+			Color(1.0, 0.88, 0.25) if selection.repair_mode_armed else Color.WHITE
 		)
 	if _force_fire_btn != null:
 		_force_fire_btn.text = "Force-Fire*" if selection.force_fire_armed else "Force-Fire"
@@ -1134,6 +1158,9 @@ func _refresh_production_sidebar(player_f: String) -> void:
 			sweep.visible = false
 			lock_veil.visible = not can_q
 			btn.disabled = not can_q
+		var status_bg: ColorRect = entry.get("status_bg", null)
+		if status_bg != null:
+			status_bg.visible = not status_lbl.text.is_empty()
 
 
 func _tab_short_label(tab_key: String) -> String:

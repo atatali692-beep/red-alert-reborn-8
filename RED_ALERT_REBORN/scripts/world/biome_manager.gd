@@ -4,7 +4,7 @@ extends RefCounted
 ## and dense organic cluster-generated destructible/crushable environmental props.
 
 const BIOMES_JSON_PATH: String = "res://data/biomes/biomes.json"
-const MAX_PROPS_PER_MAP: int = 1400
+const MAX_PROPS_PER_MAP: int = 640
 const PROP_CHUNK_SIZE: int = 16
 
 const SUPPORTED_BIOMES: Array[String] = [

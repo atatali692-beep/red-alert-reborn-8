@@ -453,9 +453,9 @@
       "modification_allowed": true,
       "redistribution_allowed": true,
       "attribution": "Original synthesized soundtrack stem created exclusively for RED ALERT REBORN.",
-      "sha256": "c267a467097c79d54958d1ef2cd0d75860fbabdcdc0ba67006646f73d84feaac",
+      "sha256": "ffae100826a51f3b208583c05f797555b6cccc181129e46a2cba0790026d2cab",
       "origin_status": "original",
-      "created_date": "2026-12-29"
+      "created_date": "2026-12-31"
     },
     {
       "id": "music_ambient",
@@ -468,9 +468,9 @@
       "modification_allowed": true,
       "redistribution_allowed": true,
       "attribution": "Original synthesized soundtrack stem created exclusively for RED ALERT REBORN.",
-      "sha256": "8aa4155aa73d4103a7f455a20459e612c745962ccc00bf7b73bdf13259535a4f",
+      "sha256": "0692f33cbddf0bf824bbb308fc055b8317003864fced4650f70578e245df2ebb",
       "origin_status": "original",
-      "created_date": "2026-12-29"
+      "created_date": "2026-12-31"
     },
     {
       "id": "music_combat",
@@ -483,9 +483,9 @@
       "modification_allowed": true,
       "redistribution_allowed": true,
       "attribution": "Original synthesized soundtrack stem created exclusively for RED ALERT REBORN.",
-      "sha256": "e368b0e361275f29ee588b1a30540164781ed45b481a977353944febf14a8df1",
+      "sha256": "e7b04af0c29fc0131ee1c3fc94a4967a8464b9bead8f3749aee2c27ff5b83e4b",
       "origin_status": "original",
-      "created_date": "2026-12-29"
+      "created_date": "2026-12-31"
     },
     {
       "id": "eva_unit_ready",

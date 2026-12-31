@@ -115,7 +115,8 @@ static func resolve_env_sprite_key(kind: String, explicit_sprite: String = "") -
 static func draw_prop(
 	canvas: CanvasItem, pr: Dictionary, p_iso: Vector2, time_s: float
 ) -> void:
-	ensure_loaded()
+	if not _initialized:
+		ensure_loaded()
 	var kind: String = str(pr.get("kind", "oak_tree"))
 	var sprite_key: String = resolve_env_sprite_key(kind, str(pr.get("sprite", "")))
 	var sc: float = float(pr.get("scale", 1.0))
@@ -151,31 +152,36 @@ static func draw_prop(
 		"moss_boulder", "ice_boulder":
 			draw_h = 74.0 * sc
 
-	var sh_w: float = draw_h * (0.48 if sprite_key == "street_lamp" else 0.56)
-	var sh_h: float = sh_w * 0.42
-	canvas.draw_set_transform(p_iso + Vector2(draw_h * 0.14, 3.0), 0.18, Vector2(1.0, sh_h / maxf(1.0, sh_w)))
-	canvas.draw_circle(Vector2.ZERO, sh_w * 0.62, Color(0.02, 0.04, 0.06, 0.30))
-	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	var sh_w: float = draw_h * (0.28 if sprite_key == "street_lamp" else 0.34)
+	canvas.draw_rect(
+		Rect2(p_iso.x - sh_w * 0.72, p_iso.y - 3.0, sh_w * 1.65, maxf(7.0, sh_w * 0.34)),
+		Color(0.02, 0.04, 0.06, 0.24)
+	)
 
 	if sprite_key == "street_lamp":
-		var glow_a: float = 0.22 + 0.04 * sin(time_s * 3.0 + float(pr.get("sway_phase", 0.0)))
-		canvas.draw_set_transform(p_iso + Vector2(14.0, 2.0), 0.0, Vector2(1.0, 0.5))
-		canvas.draw_circle(Vector2.ZERO, 42.0 * sc, Color(1.0, 0.78, 0.32, glow_a))
-		canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		canvas.draw_circle(p_iso + Vector2(12.0, 0.0), 28.0 * sc, Color(1.0, 0.78, 0.32, 0.20))
 
-	if has_env_atlas() and _env_frames.has(sprite_key):
+	if _tex_env != null and _env_frames.has(sprite_key):
 		var meta: Dictionary = _env_frames[sprite_key]
 		var ra: Array = meta.get("rect", [0, 0, 256, 256])
 		var src_r := Rect2(float(ra[0]), float(ra[1]), float(ra[2]), float(ra[3]))
-		var sway_ang: float = 0.0
-		if sways:
-			var sp: float = float(pr.get("sway_phase", 0.0))
-			sway_ang = sin(time_s * 1.45 + sp) * (0.032 if sprite_key == "grass_bush" else 0.018)
-		var sx: float = -1.0 if flip_h else 1.0
-		var xform := Transform2D(Vector2(sx, 0.0), Vector2(sin(sway_ang), 1.0), p_iso)
-		canvas.draw_set_transform_matrix(xform)
-		canvas.draw_texture_rect_region(_tex_env, Rect2(-draw_h * 0.5, -draw_h * 0.94, draw_h, draw_h), src_r, tint)
-		canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		if not sways and not flip_h:
+			canvas.draw_texture_rect_region(
+				_tex_env,
+				Rect2(p_iso.x - draw_h * 0.5, p_iso.y - draw_h * 0.94, draw_h, draw_h),
+				src_r,
+				tint
+			)
+		else:
+			var sway_ang: float = 0.0
+			if sways:
+				var sp: float = float(pr.get("sway_phase", 0.0))
+				sway_ang = sin(time_s * 1.25 + sp) * (0.026 if sprite_key == "grass_bush" else 0.014)
+			var sx: float = -1.0 if flip_h else 1.0
+			var xform := Transform2D(Vector2(sx, 0.0), Vector2(sin(sway_ang), 1.0), p_iso)
+			canvas.draw_set_transform_matrix(xform)
+			canvas.draw_texture_rect_region(_tex_env, Rect2(-draw_h * 0.5, -draw_h * 0.94, draw_h, draw_h), src_r, tint)
+			canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	else:
 		var rad: float = float(pr.get("radius", 18.0)) * sc
 		canvas.draw_circle(p_iso + Vector2(0.0, -rad * 0.9), rad * 0.75, pr.get("color", Color("#2E6F3A")))

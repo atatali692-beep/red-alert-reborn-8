@@ -87,6 +87,14 @@ var _water_map_key: Vector2i = Vector2i.ZERO
 var _water_dirty: bool = true
 var _placement_node: Node2D = null
 var _terrain_node: Node2D = null
+var _terrain_cache_valid: bool = false
+var _last_terrain_cull: Rect2 = Rect2()
+var _last_terrain_grid: bool = false
+var _last_terrain_map_id: String = ""
+var _last_terrain_biome: String = ""
+var _last_terrain_lod: int = -1
+var _placement_was_active: bool = false
+var _low_pwr_cache: Dictionary = {}
 
 
 func _ready() -> void:
@@ -136,11 +144,13 @@ func set_simulation(p_sim: SimulationManager) -> void:
 
 func set_grid_overlay(enabled: bool) -> void:
 	show_grid_overlay = enabled
+	_terrain_cache_valid = false
 	queue_redraw()
 
 
 func toggle_grid_overlay() -> bool:
 	show_grid_overlay = not show_grid_overlay
+	_terrain_cache_valid = false
 	queue_redraw()
 	return show_grid_overlay
 
@@ -317,10 +327,35 @@ func _draw() -> void:
 	_current_lod = compute_lod_band(zoom_x)
 
 	var cull_rect: Rect2 = _get_world_cull_rect()
+	_low_pwr_cache.clear()
 	_sync_biome_state()
+	var dirty_chunks: Array[Vector2i] = world.consume_dirty_chunks()
+	if not dirty_chunks.is_empty():
+		_water_dirty = true
+		_terrain_cache_valid = false
+		for d_ch in dirty_chunks:
+			chunk_cache.mark_world_chunk_dirty(d_ch, WorldManager.CHUNK_SIZE)
 	_sync_water_mesh_overlay()
 	if _terrain_node != null:
-		_terrain_node.queue_redraw()
+		var need_terrain: bool = (
+			not _terrain_cache_valid
+			or _last_terrain_grid != show_grid_overlay
+			or _last_terrain_map_id != world.current_map_id
+			or _last_terrain_biome != biome_mgr.active_biome
+			or _last_terrain_lod != int(_current_lod)
+			or absf(_last_terrain_cull.position.x - cull_rect.position.x) > 1.5
+			or absf(_last_terrain_cull.position.y - cull_rect.position.y) > 1.5
+			or absf(_last_terrain_cull.size.x - cull_rect.size.x) > 1.5
+			or absf(_last_terrain_cull.size.y - cull_rect.size.y) > 1.5
+		)
+		if need_terrain:
+			_terrain_cache_valid = true
+			_last_terrain_cull = cull_rect
+			_last_terrain_grid = show_grid_overlay
+			_last_terrain_map_id = world.current_map_id
+			_last_terrain_biome = biome_mgr.active_biome
+			_last_terrain_lod = int(_current_lod)
+			_terrain_node.queue_redraw()
 	else:
 		_draw_diamond_ocean_skirt_on(self, cull_rect)
 		_draw_terrain_on(self, cull_rect)
@@ -340,8 +375,11 @@ func _draw() -> void:
 		_draw_effects()
 		EnvironmentPainter.draw_atmosphere(self, world, cull_rect, _time)
 	_draw_fog_overlay(cull_rect)
+	var plc_active: bool = selection != null and selection.placement_active
 	if _placement_node != null:
-		_placement_node.queue_redraw()
+		if plc_active or _placement_was_active:
+			_placement_node.queue_redraw()
+			_placement_was_active = plc_active
 	else:
 		_draw_placement_ghost()
 
@@ -529,11 +567,6 @@ func _draw_terrain_on(canvas: CanvasItem, cull_rect: Rect2) -> void:
 
 	chunk_cache.configure(world.width, world.height)
 	chunk_cache.begin_frame()
-	var dirty_list: Array[Vector2i] = world.consume_dirty_chunks()
-	if not dirty_list.is_empty():
-		_water_dirty = true
-	for d_ch in dirty_list:
-		chunk_cache.mark_world_chunk_dirty(d_ch, WorldManager.CHUNK_SIZE)
 	var cs: int = TerrainChunkCache.CHUNK_TILES
 	total_chunks = chunk_cache.get_total_chunks()
 	var terrain_calls: int = 0
@@ -546,17 +579,10 @@ func _draw_terrain_on(canvas: CanvasItem, cull_rect: Rect2) -> void:
 				continue
 			visible_chunks += 1
 			terrain_calls += 1
-			var cached: Dictionary = chunk_cache.get_or_build_chunk(
-				c_key,
-				func(k: Vector2i) -> Dictionary:
-					return _build_terrain_chunk(k, cs)
-			)
-			if cached.is_empty():
-				continue
-			var x0: int = int(cached["x0"])
-			var y0: int = int(cached["y0"])
-			var x1: int = int(cached["x1"])
-			var y1: int = int(cached["y1"])
+			var x0: int = ch_x * cs
+			var y0: int = ch_y * cs
+			var x1: int = mini(world.width, x0 + cs)
+			var y1: int = mini(world.height, y0 + cs)
 
 			for y in range(y0, y1):
 				for x in range(x0, x1):
@@ -627,12 +653,15 @@ func _draw_terrain_on(canvas: CanvasItem, cull_rect: Rect2) -> void:
 
 					var dst := Rect2(center.x - hw, center.y - hh, hw * 2.0, hh * 2.0)
 					var tile_tint: Color = biome_mgr.get_terrain_tint(t, false)
+					if t == WorldManager.TerrainType.GRASS:
+						var wave_n: float = 0.94 + 0.09 * (0.5 + 0.5 * sin(float(x) * 0.23 + float(y) * 0.19) * cos(float(y) * 0.21 - float(x) * 0.13))
+						tile_tint = Color(tile_tint.r * wave_n, tile_tint.g * (wave_n + 0.01), tile_tint.b * wave_n, 1.0)
 					var used_biome_dia: bool = false
 					if t == WorldManager.TerrainType.GRASS or (
 						t == WorldManager.TerrainType.DIRT and biome_mgr.active_biome == "desert"
 					):
 						used_biome_dia = EnvironmentPainter.draw_biome_ground_tile(
-							canvas, biome_mgr.active_biome, dst, vseed
+							canvas, biome_mgr.active_biome, dst, vseed, tile_tint
 						)
 					if not used_biome_dia:
 						canvas.draw_texture_rect_region(_tex_terrain, dst, src_r, tile_tint)
@@ -926,7 +955,7 @@ func _draw_air_unit(u: Dictionary) -> void:
 		var base_f_air: String = str(gm_air.call("get_base_faction", u_fac_air)) if gm_air != null and gm_air.has_method("get_base_faction") else u_fac_air
 		var is_aegis_air: bool = base_f_air == "aegis_alliance"
 		var hp_air: float = clampf(float(u["hp"]) / maxf(1.0, float(u["max_hp"])), 0.0, 1.0)
-		var a_tint := Color(1.55, 1.55, 1.55, 1.0) if flash else (Color(0.94, 0.98, 1.06, 1.0) if is_aegis_air else Color(1.06, 0.92, 0.90, 1.0))
+		var a_tint := Color(1.55, 1.55, 1.55, 1.0) if flash else Color.WHITE
 		if not flash and hp_air <= 0.35:
 			a_tint = a_tint * Color(0.75, 0.65, 0.62, 1.0)
 		var hq_air_key: String = EnvironmentPainter.resolve_air_sprite(mode, air_tid, is_aegis_air)
@@ -1044,19 +1073,20 @@ func _draw_building(b: Dictionary) -> void:
 	var flash: bool = float(b["hit_flash"]) > 0.0
 
 	if bool(b["selected"]):
-		var ring_w: float = float(fp.x) * 116.0
-		var ring_h: float = float(fp.y) * 58.0
-		draw_texture_rect_region(
-			_tex_terrain,
-			Rect2(p.x - ring_w * 0.5, p.y - ring_h * 0.5, ring_w, ring_h),
-			Rect2(384.0, 192.0, 128.0, 64.0)
-		)
-		var sel_pts := PackedVector2Array([
-			p + Vector2(0.0, -ring_h * 0.5), p + Vector2(ring_w * 0.5, 0.0),
-			p + Vector2(0.0, ring_h * 0.5), p + Vector2(-ring_w * 0.5, 0.0),
-			p + Vector2(0.0, -ring_h * 0.5),
-		])
-		draw_polyline(sel_pts, Color(0.28, 0.94, 1.0, 0.92), 2.4, false)
+		var ring_w: float = float(fp.x) * 124.0
+		var ring_h: float = float(fp.y) * 62.0
+		var pulse_s: float = 0.72 + 0.28 * sin(_time * 6.0)
+		var sel_fill := Color(0.18, 0.90, 1.0, 0.16 * pulse_s)
+		var sel_edge := Color(0.24, 0.98, 0.74, 0.96)
+		var top_v := p + Vector2(0.0, -ring_h * 0.5)
+		var right_v := p + Vector2(ring_w * 0.5, 0.0)
+		var bot_v := p + Vector2(0.0, ring_h * 0.5)
+		var left_v := p + Vector2(-ring_w * 0.5, 0.0)
+		var sel_pts := PackedVector2Array([top_v, right_v, bot_v, left_v])
+		draw_colored_polygon(sel_pts, sel_fill)
+		draw_polyline(sel_pts + PackedVector2Array([top_v]), sel_edge, 3.6, false)
+		for corner_p in [top_v, right_v, bot_v, left_v]:
+			draw_circle(corner_p, 4.5, sel_edge)
 
 	var b_map: Dictionary = _meta.get("buildings", {}).get("buildings", {})
 	var s6_map: Dictionary = _meta.get("buildings_stage6", {}).get("buildings", {})
@@ -1150,18 +1180,15 @@ func _draw_building(b: Dictionary) -> void:
 		draw_circle(Vector2.ZERO, float(fp.x) * 44.0, Color(0.03, 0.04, 0.06, 0.30))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
-	# Damage state degradation tint at 50% / 25% HP
+	# Damage state degradation tint at 50% / 25% HP (true photorealistic colors — no neon role_tint dye)
 	var hp_ratio: float = clampf(float(b["hp"]) / maxf(1.0, float(b["max_hp"])), 0.0, 1.0)
 	var dmg_state: String = "critical" if hp_ratio <= 0.25 else ("damaged" if hp_ratio <= 0.50 else "intact")
 	var tint: Color = Color(1.6, 1.6, 1.6, 1.0) if flash else Color.WHITE
-	var role_tint: String = str(b.get("role_tint", ""))
-	if not flash and not role_tint.is_empty():
-		tint = Color(role_tint)
 	if not flash:
 		if dmg_state == "critical":
-			tint = tint * Color(0.68, 0.58, 0.54, 1.0)
+			tint = Color(0.70, 0.58, 0.54, 1.0)
 		elif dmg_state == "damaged":
-			tint = tint * Color(0.84, 0.80, 0.76, 1.0)
+			tint = Color(0.86, 0.82, 0.78, 1.0)
 	if bool(b.get("is_wall", false)):
 		TacticalOverlayPainter.draw_connected_wall(
 			self, world, b, buildings, _get_faction_team_color(str(b["faction"])), tint
@@ -1180,7 +1207,12 @@ func _draw_building(b: Dictionary) -> void:
 
 	# Active radar dish rotation (pauses on low power) and refinery ore-dump pulse
 	var anim_phase: float = float(b.get("anim_phase", _time))
-	var b_low_pwr: bool = buildings != null and bool(buildings.get_power_balance(str(b["faction"]))["low_power"])
+	var b_fac: String = str(b["faction"])
+	var b_low_pwr: bool = false
+	if buildings != null:
+		if not _low_pwr_cache.has(b_fac):
+			_low_pwr_cache[b_fac] = bool(buildings.get_power_balance(b_fac)["low_power"])
+		b_low_pwr = bool(_low_pwr_cache[b_fac])
 	if bool(b.get("is_radar", false)) and build_prog >= 0.99:
 		var spin_ang: float = 0.0 if b_low_pwr else anim_phase * 2.2
 		var dish_c: Vector2 = p + Vector2(0.0, -dh * 0.56)
@@ -1285,8 +1317,8 @@ func _draw_shipyard_water_base(b: Dictionary, p: Vector2) -> void:
 	var team_col: Color = _get_faction_team_color(str(b["faction"]))
 	draw_set_transform(p + Vector2(0.0, 6.0), 0.0, Vector2(1.0, 0.5))
 	draw_circle(Vector2.ZERO, 134.0, Color(0.04, 0.18, 0.28, 0.36))
-	draw_arc(Vector2.ZERO, 124.0 + wave * 10.0, 0.0, TAU, 36, Color(0.62, 0.90, 1.0, 0.42), 2.4)
-	draw_arc(Vector2.ZERO, 108.0 + (1.0 - wave) * 6.0, 0.0, TAU, 32, Color(team_col.r, team_col.g, team_col.b, 0.34), 1.8)
+	draw_arc(Vector2.ZERO, 124.0 + wave * 10.0, 0.0, TAU, 36, Color(0.76, 0.88, 0.94, 0.22), 1.8)
+	draw_arc(Vector2.ZERO, 108.0 + (1.0 - wave) * 6.0, 0.0, TAU, 32, Color(team_col.r, team_col.g, team_col.b, 0.16), 1.4)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
@@ -1308,8 +1340,7 @@ func _draw_unit(u: Dictionary) -> void:
 		return
 	var selected: bool = bool(u["selected"])
 	var flash: bool = float(u["hit_flash"]) > 0.0
-	var role_tint_s: String = str(u.get("role_tint", ""))
-	var tint: Color = Color(1.55, 1.55, 1.55, 1.0) if flash else (Color(role_tint_s) if not role_tint_s.is_empty() else Color.WHITE)
+	var tint: Color = Color(1.55, 1.55, 1.55, 1.0) if flash else Color.WHITE
 	if bool(u.get("stealthed", false)):
 		tint.a *= 0.58
 	var style: String = str(u["visual_style"])
@@ -1379,33 +1410,32 @@ func _draw_unit(u: Dictionary) -> void:
 			EnvironmentPainter.record_tread_mark(int(u["id"]), u["pos"], hull_ang, _time)
 		var v_tid: String = str(u.get("type_id", ""))
 		var hq_veh_key: String = EnvironmentPainter.resolve_vehicle_sprite(v_tid, style, is_harv)
-		var hq_veh_sz: float = 128.0
-		if hq_veh_key == "mcv_hq":
-			hq_veh_sz = 160.0
-		elif hq_veh_key == "harvester_hq":
-			hq_veh_sz = 140.0
-		elif hq_veh_key == "titan_twin":
-			hq_veh_sz = 146.0 if v_tid == "iron_titan_tank" else 130.0
-		elif hq_veh_key == "ifv_scout_hq":
-			hq_veh_sz = 114.0
-		elif hq_veh_key == "prism_hq" or hq_veh_key == "mlrs_hq":
-			hq_veh_sz = 136.0
-		var flip_sw: bool = s_iso.x > 0.0
-		var v_ang_sw: float = atan2(s_iso.y, absf(s_iso.x))
-		var tilt_sw: float = clampf((v_ang_sw - 0.464) * 0.34, -0.26, 0.26) * (1.0 if flip_sw else -1.0)
-		var veh_drawn: bool = EnvironmentPainter.draw_hq_sprite(
-			self, hq_veh_key, p + Vector2(0.0, -14.0) + shift_vec * 0.65, hq_veh_sz, flip_sw, v_tint, tilt_sw, false
+		var use_dir8_veh: bool = (
+			hq_veh_key == "vanguard_mbt" or hq_veh_key == "titan_twin" or hq_veh_key == "harvester_hq"
 		)
+		var veh_drawn: bool = false
+		if use_dir8_veh and tex != null:
+			var dir_idx: int = _angle_to_dir8(hull_ang)
+			if tex == _tex_ironclad:
+				if dir_idx == 3:
+					dir_idx = 7
+				elif dir_idx == 7:
+					dir_idx = 3
+			var src_r := Rect2(float((dir_idx % 4) * 256), float(int(floor(float(dir_idx) / 4.0)) * 256), 256.0, 256.0)
+			draw_texture_rect_region(tex, Rect2(p.x - draw_sz * 0.5 + shift_vec.x * 0.65, p.y - draw_sz * 0.56 + shift_vec.y * 0.65, draw_sz, draw_sz), src_r, v_tint)
+			veh_drawn = true
 		if not veh_drawn:
-			var p6_region := _get_phase6_vehicle_region(v_tid)
-			if _tex_vehicles_p6 != null and p6_region.size.x > 0.0:
-				_draw_vehicles_p6_sprite(p6_region, p + Vector2(0.0, -14.0) + shift_vec * 0.65, 128.0, s_iso.x < 0.0, v_tint, -tilt_sw)
-			else:
-				var dir_idx: int = _angle_to_dir8(hull_ang)
-				var src_r := Rect2(float((dir_idx % 4) * 256), float(int(floor(float(dir_idx) / 4.0)) * 256), 256.0, 256.0)
-				draw_texture_rect_region(tex, Rect2(p.x - draw_sz * 0.5 + shift_vec.x * 0.65, p.y - draw_sz * 0.56 + shift_vec.y * 0.65, draw_sz, draw_sz), src_r, v_tint)
-		if hq_veh_key != "mcv_hq" and hq_veh_key != "harvester_hq":
-			EnvironmentPainter.draw_turret_vector(self, p, hull_ang, t_ang, team_col, 24.0)
+			var hq_veh_sz: float = 160.0 if hq_veh_key == "mcv_hq" else (114.0 if hq_veh_key == "ifv_scout_hq" else 136.0)
+			var flip_sw: bool = s_iso.x > 0.0
+			var v_ang_sw: float = atan2(s_iso.y, absf(s_iso.x))
+			var tilt_sw: float = clampf((v_ang_sw - 0.464) * 0.34, -0.26, 0.26) * (1.0 if flip_sw else -1.0)
+			veh_drawn = EnvironmentPainter.draw_hq_sprite(
+				self, hq_veh_key, p + Vector2(0.0, -14.0) + shift_vec * 0.65, hq_veh_sz, flip_sw, v_tint, tilt_sw, false
+			)
+			if not veh_drawn:
+				var p6_region := _get_phase6_vehicle_region(v_tid)
+				if _tex_vehicles_p6 != null and p6_region.size.x > 0.0:
+					_draw_vehicles_p6_sprite(p6_region, p + Vector2(0.0, -14.0) + shift_vec * 0.65, 128.0, s_iso.x < 0.0, v_tint, -tilt_sw)
 		EnvironmentPainter.draw_damage_smoke(self, p, v_hp_r, _time, int(u["id"]))
 
 		var v_rank: int = int(u.get("veterancy", 0))
@@ -1416,7 +1446,7 @@ func _draw_unit(u: Dictionary) -> void:
 			_draw_shield_bar(p + Vector2(0.0, -57.0), 42.0, sh_r, selected)
 			if sh_r > 0.05 and _current_lod == LodBand.FULL:
 				draw_set_transform(p + Vector2(0.0, -10.0), 0.0, Vector2(1.0, 0.5))
-				draw_arc(Vector2.ZERO, 30.0, 0.0, TAU, 20, Color(0.32, 0.88, 1.0, 0.28 + 0.14 * sin(_time * 5.0)), 1.8)
+				draw_arc(Vector2.ZERO, 30.0, 0.0, TAU, 20, Color(0.58, 0.74, 0.86, 0.14 + 0.06 * sin(_time * 4.0)), 1.4)
 				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		draw_circle(p + Vector2(-26.0, -50.0), 3.6, team_col)
 		if is_harv and resources != null and (cargo_r > 0.01 or selected):
@@ -1437,24 +1467,28 @@ func _draw_unit(u: Dictionary) -> void:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		var inf_flip: bool = inf_iso.x < 0.0
 		var inf_key: String = EnvironmentPainter.resolve_infantry_sprite(str(u.get("type_id", "")), style)
-		var inf_sz_adj: float = 48.0 if inf_key == "warhound_hq" else (sz_i + (2.0 if inf_key == "rocket_hq" else 0.0))
-		var stride_tilt: float = sin(float(u["walk_phase"])) * 0.06 if is_moving else 0.0
-		var hq_inf_ok: bool = EnvironmentPainter.draw_hq_sprite(
-			self,
-			inf_key,
-			p + Vector2(0.0, -walk_bob + (8.0 if is_prone else 0.0)),
-			inf_sz_adj * (0.86 if is_prone else 1.0),
-			inf_flip,
-			tint,
-			stride_tilt,
-			true
-		)
-		if not hq_inf_ok:
+		var use_dir8_inf: bool = (inf_key == "trooper_aegis" or inf_key == "shock_pact") and _tex_infantry != null
+		var hq_inf_ok: bool = false
+		if use_dir8_inf:
 			var dir_i: int = _angle_to_dir8(inf_ang)
 			var row_i: int = (0 if is_aegis else 2) + (1 if is_firing else 0)
 			var src_i := Rect2(float(dir_i * 128), float(row_i * 128), 128.0, 128.0)
-			draw_texture_rect_region(_tex_infantry, Rect2(p.x - 28.0, p.y - 50.0 - walk_bob, 56.0, 56.0), src_i, tint)
-		if is_firing:
+			draw_texture_rect_region(_tex_infantry, Rect2(p.x - 28.0, p.y - 50.0 - walk_bob + (6.0 if is_prone else 0.0), 56.0, 56.0), src_i, tint)
+			hq_inf_ok = true
+		else:
+			var inf_sz_adj: float = 48.0 if inf_key == "warhound_hq" else (sz_i + (2.0 if inf_key == "rocket_hq" else 0.0))
+			var stride_tilt: float = sin(float(u["walk_phase"])) * 0.06 if is_moving else 0.0
+			hq_inf_ok = EnvironmentPainter.draw_hq_sprite(
+				self,
+				inf_key,
+				p + Vector2(0.0, -walk_bob + (8.0 if is_prone else 0.0)),
+				inf_sz_adj * (0.86 if is_prone else 1.0),
+				inf_flip,
+				tint,
+				stride_tilt,
+				true
+			)
+		if is_firing and not use_dir8_inf:
 			var mz_x: float = -18.0 if inf_flip else 18.0
 			draw_circle(p + Vector2(mz_x, -26.0 - walk_bob), 5.0, Color(1.0, 0.88, 0.38, 0.92))
 		var inf_rank: int = int(u.get("veterancy", 0))
@@ -2025,23 +2059,31 @@ func _sync_water_mesh_overlay() -> void:
 	_water_map_key = w_key
 	_water_dirty = false
 	var verts := PackedVector2Array()
+	# Strip-merge consecutive horizontal WATER cells into wide parallelogram quads (~35x fewer triangles!)
 	var hw: float = WorldManager.TILE_WIDTH * 0.5
 	var hh: float = WorldManager.TILE_HEIGHT * 0.5
 	for y in range(world.height):
-		for x in range(world.width):
+		var x: int = 0
+		while x < world.width:
 			if world.get_terrain(x, y) != WorldManager.TerrainType.WATER:
+				x += 1
 				continue
-			var c: Vector2 = world.grid_to_iso(Vector2(float(x), float(y)), 0.0)
-			var n := c + Vector2(0.0, -hh)
-			var e := c + Vector2(hw, 0.0)
-			var s := c + Vector2(0.0, hh)
-			var w := c + Vector2(-hw, 0.0)
-			verts.append(n)
-			verts.append(e)
-			verts.append(s)
-			verts.append(n)
-			verts.append(s)
-			verts.append(w)
+			var x_start: int = x
+			while x < world.width and world.get_terrain(x, y) == WorldManager.TerrainType.WATER:
+				x += 1
+			var x_end: int = x - 1
+			var c0: Vector2 = world.grid_to_iso(Vector2(float(x_start), float(y)), 0.0)
+			var c1: Vector2 = world.grid_to_iso(Vector2(float(x_end), float(y)), 0.0)
+			var p_n := c0 + Vector2(0.0, -hh)
+			var p_e := c1 + Vector2(hw, 0.0)
+			var p_s := c1 + Vector2(0.0, hh)
+			var p_w := c0 + Vector2(-hw, 0.0)
+			verts.append(p_n)
+			verts.append(p_e)
+			verts.append(p_s)
+			verts.append(p_n)
+			verts.append(p_s)
+			verts.append(p_w)
 	if verts.is_empty():
 		_water_mesh_node.visible = false
 		return

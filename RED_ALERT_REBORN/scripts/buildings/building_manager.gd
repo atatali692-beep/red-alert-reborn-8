@@ -21,6 +21,7 @@ const WALL_CRUSH_REACH: float = 1.65
 var _next_id: int = 1
 var _buildings: Array[Dictionary] = []
 var _id_to_index: Dictionary = {}
+var _primary_producers: Dictionary = {}
 var _data_registry: Node = null
 
 
@@ -31,6 +32,7 @@ func set_dependencies(p_data_registry: Node) -> void:
 func clear() -> void:
 	_buildings.clear()
 	_id_to_index.clear()
+	_primary_producers.clear()
 	_next_id = 1
 
 
@@ -188,10 +190,20 @@ func has_active_radar(faction_id: String) -> bool:
 
 
 func find_producer_building(category: String, faction_id: String) -> Dictionary:
+	var pkey: String = "%s:%s" % [faction_id, category]
+	if _primary_producers.has(pkey):
+		var pb: Dictionary = get_building(int(_primary_producers[pkey]))
+		if not pb.is_empty() and pb["alive"] and str(pb["faction"]) == faction_id and str(pb["produces"]) == category:
+			return pb
+		_primary_producers.erase(pkey)
+	var first_b: Dictionary = {}
 	for b in _buildings:
 		if b["alive"] and str(b["faction"]) == faction_id and str(b["produces"]) == category:
-			return b
-	return {}
+			if bool(b.get("selected", false)):
+				return b
+			if first_b.is_empty():
+				first_b = b
+	return first_b
 
 
 func find_hq_building(faction_id: String) -> Dictionary:
@@ -344,6 +356,9 @@ func set_rally_point(bid: int, dest: Vector2, world: WorldManager) -> void:
 		clampf(dest.y, 0.5, float(world.height) - 1.5)
 	)
 	b["rally_point"] = clamped
+	var prod_cat: String = str(b.get("produces", ""))
+	if not prod_cat.is_empty():
+		_primary_producers["%s:%s" % [str(b["faction"]), prod_cat]] = bid
 
 
 func get_power_balance(faction_id: String) -> Dictionary:

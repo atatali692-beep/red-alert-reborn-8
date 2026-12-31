@@ -94,7 +94,8 @@ func handle_tap(world_iso_pos: Vector2, is_double_tap: bool, camera: Camera2D) -
 
 	var selected_ids: Array[int] = units.get_selected_ids()
 	var has_unit_sel: bool = not selected_ids.is_empty()
-	var hit_unit: Dictionary = _pick_unit(world_iso_pos, has_unit_sel)
+	var pick_friendly_u: bool = (not has_unit_sel) or is_double_tap
+	var hit_unit: Dictionary = _pick_unit(world_iso_pos, has_unit_sel, pick_friendly_u)
 	var hit_building: Dictionary = _pick_building(world_iso_pos, has_unit_sel)
 	var q_order: bool = queue_mode or Input.is_key_pressed(KEY_SHIFT)
 
@@ -176,6 +177,18 @@ func handle_tap(world_iso_pos: Vector2, is_double_tap: bool, camera: Camera2D) -
 			rally_point_armed = false
 			selection_changed.emit(units.get_selected_ids().size())
 			return
+		if has_unit_sel and not is_double_tap:
+			var mv_u_dest: Vector2 = world.iso_to_grid_accurate(world_iso_pos)
+			mv_u_dest = Vector2(
+				clampf(mv_u_dest.x, 0.5, float(world.width) - 1.5),
+				clampf(mv_u_dest.y, 0.5, float(world.height) - 1.5)
+			)
+			if command_bus != null:
+				command_bus.enqueue("move", player_f, {"unit_ids": selected_ids, "dest": mv_u_dest, "queue": q_order})
+			else:
+				units.issue_group_move(selected_ids, mv_u_dest, world, false, q_order)
+				effects.spawn_command_ring(mv_u_dest, false)
+			return
 		# Tap friendly unit -> select (or double-tap to select all visible same type)
 		if not is_double_tap and not Input.is_key_pressed(KEY_SHIFT):
 			units.clear_selection()
@@ -199,6 +212,25 @@ func handle_tap(world_iso_pos: Vector2, is_double_tap: bool, camera: Camera2D) -
 					units.issue_attack_order(uid, "unit", int(hit_unit["id"]))
 				effects.spawn_command_ring(hit_unit["pos"], true)
 	elif not hit_building.is_empty() and str(hit_building["faction"]) != player_f:
+		if selected_ids.is_empty():
+			var sel_b_en: Dictionary = buildings.get_selected_building() if buildings != null else {}
+			if (
+				not is_double_tap
+				and not sel_b_en.is_empty()
+				and str(sel_b_en["faction"]) == player_f
+				and not str(sel_b_en.get("produces", "")).is_empty()
+			):
+				var r_en_dest: Vector2 = world.iso_to_grid_accurate(world_iso_pos)
+				r_en_dest = Vector2(
+					clampf(r_en_dest.x, 0.5, float(world.width) - 1.5),
+					clampf(r_en_dest.y, 0.5, float(world.height) - 1.5)
+				)
+				if command_bus != null:
+					command_bus.enqueue("rally_point", player_f, {"building_id": int(sel_b_en["id"]), "dest": r_en_dest})
+				else:
+					buildings.set_rally_point(int(sel_b_en["id"]), r_en_dest, world)
+					effects.spawn_command_ring(r_en_dest, false)
+				return
 		# Engineer capture if selected engineer is in range; garrison empty/friendly neutral building if infantry selected; else attack
 		var eng_id: int = _find_selected_engineer(selected_ids)
 		var b_occ: Array = hit_building.get("garrison_occupants", [])
@@ -270,11 +302,25 @@ func handle_tap(world_iso_pos: Vector2, is_double_tap: bool, camera: Camera2D) -
 					resources.command_force_dump(hid, buildings, world, units, int(hit_building["id"]))
 				effects.spawn_command_ring(hit_building["pos"], false)
 		else:
-			# Tap friendly building -> select building
+			if has_unit_sel and not is_double_tap:
+				# Smart Tap: single tap over an idle friendly building while units are selected moves them there
+				var mv_dest: Vector2 = world.iso_to_grid_accurate(world_iso_pos)
+				mv_dest = Vector2(
+					clampf(mv_dest.x, 0.5, float(world.width) - 1.5),
+					clampf(mv_dest.y, 0.5, float(world.height) - 1.5)
+				)
+				if command_bus != null:
+					command_bus.enqueue("move", player_f, {"unit_ids": selected_ids, "dest": mv_dest, "queue": q_order})
+				else:
+					units.issue_group_move(selected_ids, mv_dest, world, false, q_order)
+					effects.spawn_command_ring(mv_dest, false)
+				return
+			# Tap friendly building (no units selected, or double-tap) -> select building with confirmation ring
 			units.clear_selection()
 			buildings.clear_selection()
 			hit_building["selected"] = true
 			rally_point_armed = false
+			effects.spawn_command_ring(hit_building["pos"], false)
 			selection_changed.emit(0)
 	elif not selected_ids.is_empty():
 		# Tap ore cell with harvester(s) -> harvest_patch; otherwise normal move order
@@ -322,6 +368,24 @@ func handle_tap(world_iso_pos: Vector2, is_double_tap: bool, camera: Camera2D) -
 			units.issue_group_move(selected_ids, dest, world, false, q_order)
 			effects.spawn_command_ring(dest, false)
 	else:
+		var sel_b_cur: Dictionary = buildings.get_selected_building() if buildings != null else {}
+		if (
+			not is_double_tap
+			and not sel_b_cur.is_empty()
+			and str(sel_b_cur["faction"]) == player_f
+			and not str(sel_b_cur.get("produces", "")).is_empty()
+		):
+			var r_dest: Vector2 = world.iso_to_grid_accurate(world_iso_pos)
+			r_dest = Vector2(
+				clampf(r_dest.x, 0.5, float(world.width) - 1.5),
+				clampf(r_dest.y, 0.5, float(world.height) - 1.5)
+			)
+			if command_bus != null:
+				command_bus.enqueue("rally_point", player_f, {"building_id": int(sel_b_cur["id"]), "dest": r_dest})
+			else:
+				buildings.set_rally_point(int(sel_b_cur["id"]), r_dest, world)
+				effects.spawn_command_ring(r_dest, false)
+			return
 		units.clear_selection()
 		buildings.clear_selection()
 		rally_point_armed = false
@@ -1021,13 +1085,17 @@ func _is_hostile(fac_a: String, fac_b: String) -> bool:
 	return not fac_a.is_empty() and not fac_b.is_empty() and fac_a != "neutral" and fac_b != "neutral" and fac_a != fac_b
 
 
-func _pick_unit(world_iso_pos: Vector2, has_selection: bool = false) -> Dictionary:
+func _pick_unit(
+	world_iso_pos: Vector2,
+	has_selection: bool = false,
+	allow_friendly: bool = true
+) -> Dictionary:
 	var best_u: Dictionary = {}
 	var zoom_x: float = 1.0
 	var vp: Viewport = get_viewport()
 	if vp != null:
 		zoom_x = maxf(0.25, vp.get_canvas_transform().get_scale().x)
-	# Keep enemies easy to tap; tighten friendly radius when units are selected so nearby ground moves work
+	# Keep enemies easy to tap; only pick friendly units when requested (or transports for boarding)
 	var enemy_r: float = clampf(46.0 / zoom_x, 38.0, 96.0)
 	var friend_r: float = clampf(22.0 / zoom_x, 18.0, 36.0) if has_selection else clampf(40.0 / zoom_x, 32.0, 78.0)
 	var best_d: float = maxf(enemy_r, friend_r)
@@ -1038,14 +1106,17 @@ func _pick_unit(world_iso_pos: Vector2, has_selection: bool = false) -> Dictiona
 			continue
 		if int(u.get("inside_transport", -1)) >= 0 or int(u.get("garrisoned_in", -1)) >= 0:
 			continue
+		var is_own_u: bool = str(u["faction"]) == player_f
+		if is_own_u and not allow_friendly and not bool(u.get("is_transport", false)):
+			continue
 		if units.is_unit_stealthed_from(u, player_f):
 			continue
-		if use_fog and str(u["faction"]) != player_f and not fog.is_visible_world(u["pos"]):
+		if use_fog and not is_own_u and not fog.is_visible_world(u["pos"]):
 			continue
 		var alt_px: float = float(u.get("altitude", 0.0)) * IsometricRenderer.AIR_ALTITUDE_PX
 		var u_iso: Vector2 = world.grid_to_iso(u["pos"]) + Vector2(0.0, -14.0 - alt_px)
 		var d: float = world_iso_pos.distance_to(u_iso)
-		var max_r: float = friend_r if str(u["faction"]) == player_f else enemy_r
+		var max_r: float = friend_r if is_own_u else enemy_r
 		if d <= max_r and d < best_d:
 			best_d = d
 			best_u = u

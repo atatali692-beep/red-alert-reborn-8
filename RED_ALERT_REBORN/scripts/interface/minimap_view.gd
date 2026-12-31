@@ -10,6 +10,7 @@ const PING_LIFETIME: float = 1.8
 const PING_COOLDOWN: float = 3.0
 const STATIC_CELLS: int = 18
 const BITMAP_REFRESH_INTERVAL: float = 0.10
+const MAX_BAKED_DIM: int = 80
 
 var world: WorldManager
 var units: UnitManager
@@ -211,7 +212,9 @@ func _draw() -> void:
 		_draw_radar_offline(player_f)
 		_draw_alert_pings(size.x / float(world.width), size.y / float(world.height), 0.72)
 		return
-	if _map_texture == null or _baked_w != world.width or _baked_h != world.height or _baked_map_id != world.current_map_id:
+	var target_w: int = mini(world.width, MAX_BAKED_DIM)
+	var target_h: int = mini(world.height, MAX_BAKED_DIM)
+	if _map_texture == null or _baked_w != target_w or _baked_h != target_h or _baked_map_id != world.current_map_id:
 		_rebuild_dynamic_bitmap(player_f)
 	if _map_texture != null:
 		draw_texture_rect(_map_texture, Rect2(Vector2.ZERO, size), false)
@@ -226,12 +229,14 @@ func _draw() -> void:
 func _bake_base_terrain() -> void:
 	if world == null:
 		return
-	_baked_w = world.width
-	_baked_h = world.height
+	_baked_w = mini(world.width, MAX_BAKED_DIM)
+	_baked_h = mini(world.height, MAX_BAKED_DIM)
 	_baked_map_id = world.current_map_id
 	var total: int = _baked_w * _baked_h
 	_base_rgb.resize(total * 3)
 	_map_bytes.resize(total * 4)
+	var inv_sx: float = float(world.width) / float(maxi(1, _baked_w))
+	var inv_sy: float = float(world.height) / float(maxi(1, _baked_h))
 
 	var biome_id: String = world.map_biome.to_lower()
 	var grass_c := Color(0.24, 0.34, 0.20)
@@ -263,10 +268,12 @@ func _bake_base_terrain() -> void:
 	var w_b: float = water_c.b
 
 	for y in range(_baked_h):
+		var wy: int = mini(world.height - 1, int(floor(float(y) * inv_sy)))
 		for x in range(_baked_w):
+			var wx: int = mini(world.width - 1, int(floor(float(x) * inv_sx)))
 			var idx: int = y * _baked_w + x
-			var t: int = world.get_terrain(x, y)
-			var z: int = world.get_elevation(x, y)
+			var t: int = world.get_terrain(wx, wy)
+			var z: int = world.get_elevation(wx, wy)
 			var r: float = g_r
 			var g: float = g_g
 			var b: float = g_b
@@ -295,7 +302,7 @@ func _bake_base_terrain() -> void:
 				g = 0.52
 				b = 0.38
 			elif t == WorldManager.TerrainType.ORE:
-				if world.get_ore_type(x, y) == WorldManager.ORE_GEMS:
+				if world.get_ore_type(wx, wy) == WorldManager.ORE_GEMS:
 					r = 0.22
 					g = 0.97
 					b = 0.85
@@ -318,11 +325,17 @@ func _rebuild_dynamic_bitmap(player_f: String) -> void:
 	if world == null:
 		return
 	var start_usec: int = Time.get_ticks_usec()
-	if _baked_w != world.width or _baked_h != world.height or _baked_map_id != world.current_map_id:
+	var target_w: int = mini(world.width, MAX_BAKED_DIM)
+	var target_h: int = mini(world.height, MAX_BAKED_DIM)
+	if _baked_w != target_w or _baked_h != target_h or _baked_map_id != world.current_map_id:
 		_bake_base_terrain()
 
 	var total: int = _baked_w * _baked_h
 	var use_fog: bool = fog != null and fog.enabled
+	var inv_sx: float = float(world.width) / float(maxi(1, _baked_w))
+	var inv_sy: float = float(world.height) / float(maxi(1, _baked_h))
+	var sx: float = float(_baked_w) / float(maxi(1, world.width))
+	var sy: float = float(_baked_h) / float(maxi(1, world.height))
 
 	for i in range(total):
 		var bo: int = i * 3
@@ -331,9 +344,11 @@ func _rebuild_dynamic_bitmap(player_f: String) -> void:
 		var gg: int = int(_base_rgb[bo + 1])
 		var bb: int = int(_base_rgb[bo + 2])
 		if use_fog:
-			var x: int = i % _baked_w
-			var y: int = int(i / _baked_w)
-			var fst: int = fog.get_state(x, y)
+			var bx: int = i % _baked_w
+			var by: int = int(i / _baked_w)
+			var wx: int = mini(world.width - 1, int(floor(float(bx) * inv_sx)))
+			var wy: int = mini(world.height - 1, int(floor(float(by) * inv_sy)))
+			var fst: int = fog.get_state(wx, wy)
 			if fst == FogManager.UNEXPLORED:
 				rr = 8
 				gg = 11
@@ -360,7 +375,7 @@ func _rebuild_dynamic_bitmap(player_f: String) -> void:
 			c = gm.call("get_team_color_for_faction", fid)
 		color_cache[fid] = c
 		return c
-	var b_pad: int = 1 if _baked_w >= 96 else 0
+	var b_pad: int = 1
 
 	if buildings != null:
 		for bld in buildings.get_all_buildings():
@@ -373,7 +388,7 @@ func _rebuild_dynamic_bitmap(player_f: String) -> void:
 				continue
 			var bc: Color = get_col_rgb.call(bf)
 			_stamp_dot(
-				int(round(bp.x)), int(round(bp.y)), b_pad + 1,
+				int(round(bp.x * sx)), int(round(bp.y * sy)), b_pad,
 				int(bc.r * 255.0), int(bc.g * 255.0), int(bc.b * 255.0)
 			)
 
@@ -392,7 +407,7 @@ func _rebuild_dynamic_bitmap(player_f: String) -> void:
 				continue
 			var uc: Color = get_col_rgb.call(uf)
 			_stamp_dot(
-				int(round(pu.x)), int(round(pu.y)), b_pad,
+				int(round(pu.x * sx)), int(round(pu.y * sy)), 0,
 				int(uc.r * 255.0), int(uc.g * 255.0), int(uc.b * 255.0)
 			)
 
